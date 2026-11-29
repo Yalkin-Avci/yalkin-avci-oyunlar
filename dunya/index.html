@@ -11,6 +11,9 @@
   color-scheme:light;
 }
 [hidden]{display:none!important}
+html,body,#ui,#ui *,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,#joy,canvas{touch-action:manipulation}
+#shareUrl{-webkit-user-select:all!important;user-select:all!important}
 html,body{height:100%;margin:0;overflow:hidden;background:#8fd3ff;color:var(--ink);font-family:var(--body)}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #ui{position:fixed;inset:0;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box}
@@ -1127,6 +1130,10 @@ joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel
 function joyMove(e){const r=joyEl.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}JOY.x=x;JOY.y=y;joyKnob.style.transform=`translate(${x*44}px,${y*44}px)`}
 $('#jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();lastInput='touch';touchJumpHeld=true;jumpPress()});
 $('#jumpBtn').addEventListener('pointerup',()=>{touchJumpHeld=false});$('#jumpBtn').addEventListener('pointercancel',()=>{touchJumpHeld=false});
+document.addEventListener('selectstart',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#shareUrl')))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#shareUrl')))e.preventDefault()});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+for(const id of ['jumpBtn','atkBtn','joy'])$('#'+id).addEventListener('touchstart',e=>{e.preventDefault()},{passive:false});
 $('#atkBtn').addEventListener('pointerdown',e=>{e.preventDefault();lastInput='touch';attackPress()});
 let TOUCH=matchMedia('(pointer:coarse)').matches;
 addEventListener('touchstart',()=>{TOUCH=true},{passive:true});
