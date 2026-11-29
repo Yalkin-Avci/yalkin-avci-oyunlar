@@ -23,6 +23,7 @@ small{color:#dff4ff;font-weight:600;max-width:52ch;line-height:1.5}
 <p>Bir oyun seç ve yelken aç!</p>
 <div class="grid">
 <a href="bilgi/" id="g1"><span class="ic">🏝️</span><b>Bilgi Adaları</b><span>Matematik, Türkçe, Hayat Bilgisi</span></a>
+<a href="dunya/" id="g2" class="t"><span class="ic">🦆</span><b>Caner'in Bilgi Dünyası</b><span>3 boyutlu macera · 50 bölüm</span></a>
 </div>
 <button id="share" type="button">🔗 Bağlantıyı paylaş</button>
 <small>Telefonda ekran düğmeleriyle, bilgisayarda ok tuşları / WASD, Boşluk ve X ile, oyun koluyla da oynanır. Ana ekrana eklersen uygulama gibi açılır, internet olmadan da çalışır.</small>
@@ -30,7 +31,7 @@ small{color:#dff4ff;font-weight:600;max-width:52ch;line-height:1.5}
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 const URL0="https://yalkin-avci.github.io/yalkin-avci-oyunlar/";
 document.getElementById("share").onclick=async e=>{const b=e.currentTarget;
- try{if(navigator.share){await navigator.share({title:"2 Kırmızı Oyunları",text:"Bilgi Adaları oyununu oyna!",url:URL0});return}}catch(err){if(err&&err.name==="AbortError")return}
+ try{if(navigator.share){await navigator.share({title:"2 Kırmızı Oyunları",text:"Bilgi Adaları ve Caner'in Bilgi Dünyası oyunlarını oyna!",url:URL0});return}}catch(err){if(err&&err.name==="AbortError")return}
  try{await navigator.clipboard.writeText(URL0);b.textContent="✔ Bağlantı kopyalandı"}catch(err){prompt("Bağlantıyı kopyala:",URL0)}setTimeout(()=>b.textContent="🔗 Bağlantıyı paylaş",2500)};
 let f=0,prev={};const L=[...document.querySelectorAll(".grid a")];
 (function gp(){try{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(g){const b=i=>g.buttons[i]&&g.buttons[i].pressed,ax=g.axes[0]||0,n={l:b(14)||ax<-.5,r:b(15)||ax>.5,a:b(0)};
