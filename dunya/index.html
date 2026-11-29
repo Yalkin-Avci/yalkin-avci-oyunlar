@@ -138,6 +138,9 @@ button:focus-visible{outline:6px solid var(--sun);outline-offset:3px}
 .witem svg{width:46px;height:46px}
 .witem b{font-family:var(--display);font-size:18px;line-height:1.1}
 .witem .btn{font-size:16px;align-self:flex-start}
+.sharebox{position:absolute;right:max(20px,env(safe-area-inset-right,0px));top:max(20px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto;max-width:calc(100% - 40px)}
+#shareUrl{font-weight:800;font-size:clamp(13px,1.2vw,16px);background:rgba(255,250,240,.92);color:var(--ink);padding:.3em .7em;border-radius:10px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+@media (max-width:760px){.sharebox{top:max(150px,calc(env(safe-area-inset-top,0px) + 150px));left:max(24px,env(safe-area-inset-left,0px));right:auto;align-items:flex-start}#shareUrl{display:none}}
 @media (max-width:760px){
   #wardrobe{align-items:flex-end}.wardcard{max-height:64%}
   .world{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -153,6 +156,7 @@ button:focus-visible{outline:6px solid var(--sun);outline-offset:3px}
 <div id="ui">
   <div id="flash"></div>
   <section id="title" class="screen">
+    <div class="sharebox"><button id="shareBtn" class="btn small">🔗 Bağlantıyı paylaş</button><span id="shareUrl">yalkin-avci.github.io/yalkin-avci-oyunlar/dunya/</span></div>
     <div class="logo"><span class="pre">Caner'in</span><span class="big">Bilgi Dünyası</span><span class="tag">2. Sınıf · Matematik, Türkçe, Hayat Bilgisi · 50 bölüm</span></div>
     <div class="bottom">
       <div class="picker">
@@ -1588,6 +1592,11 @@ function levelComplete(){
 /* ================= WIRING ================= */
 $('#prevChar').addEventListener('click',()=>{audioInit();cycleChar(-1)});
 $('#nextChar').addEventListener('click',()=>{audioInit();cycleChar(1)});
+const SHARE_URL='https://yalkin-avci.github.io/yalkin-avci-oyunlar/dunya/';
+$('#shareBtn').addEventListener('click',async()=>{const b=$('#shareBtn');
+  try{if(navigator.share){await navigator.share({title:"Caner'in Bilgi Dünyası",text:"Caner'in Bilgi Dünyası oyununu oyna!",url:SHARE_URL});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(SHARE_URL);b.textContent='✔ Bağlantı kopyalandı'}catch(e){const r=document.createRange();r.selectNodeContents($('#shareUrl'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Bağlantı seçildi, kopyalayın'}
+  setTimeout(()=>{b.textContent='🔗 Bağlantıyı paylaş'},2500)});
 $('#playBtn').addEventListener('click',()=>{audioInit();openMap()});
 $('#mapBack').addEventListener('click',toTitle);
 $('#shopBtn').addEventListener('click',openShop);
