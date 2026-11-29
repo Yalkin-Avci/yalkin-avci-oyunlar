@@ -225,6 +225,12 @@ body.touchmode .bar{height:14px;width:clamp(90px,26vw,220px)}
   #mStars{margin-top:4px}#mStars svg{width:40px;height:40px}
   #mBtns{gap:8px;margin-top:10px}#mBtns .btn{font-size:17px;padding:.25em .8em;border-width:3px;box-shadow:0 4px 0 var(--ink)}
 }
+#rotate{position:fixed;inset:0;z-index:50;background:#0f4c74;color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;pointer-events:auto}
+#rotate .phone{width:64px;height:110px;border:5px solid var(--paper);border-radius:14px;animation:turn 2s ease-in-out infinite}
+#rotate b{font-family:var(--display);font-size:30px}
+#rotate span{font-weight:800;font-size:17px;max-width:28ch;line-height:1.4}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#rotate .phone{animation:none;transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){#toast,#flash{transition:none}}
 </style>
 
@@ -287,6 +293,7 @@ body.touchmode .bar{height:14px;width:clamp(90px,26vw,220px)}
   <div id="toast"></div>
   <div id="sub"></div>
   <div id="touch" hidden><div id="joy"><i></i></div><button id="atkBtn" class="tbtn">VUR</button><button id="jumpBtn" class="tbtn">ZIPLA</button></div>
+  <div id="rotate" hidden><div class="phone"></div><b>Telefonu yan çevir</b><span>Bu oyun yatay ekranda daha rahat oynanır: önünü daha geniş görürsün, tuşlar da soruların üstüne binmez.</span><button id="rotateOk" class="btn small ghost">Dikey devam et</button></div>
   <section id="modal" class="screen" hidden><div class="card"><h2 id="mTitle"></h2><p id="mText"></p><div id="mStars"></div><div id="mBtns"></div></div></section>
 </div>
 
@@ -598,7 +605,7 @@ Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:
 scene.add(sun);scene.add(sun.target);
 let world=new THREE.Group();scene.add(world);
 const QNAME={2:'Yüksek',1:'Orta',0:'Düşük'};
-function applyQuality(q){q=clamp(q|0,0,2);QL=q;const dpr=window.devicePixelRatio||1;renderer.setPixelRatio(q===2?Math.min(dpr,1.5):q===1?Math.min(dpr,1):Math.min(dpr,0.75));
+function applyQuality(q){q=clamp(q|0,0,2);QL=q;const dpr=window.devicePixelRatio||1;const ph=matchMedia('(pointer:coarse)').matches;renderer.setPixelRatio(q===2?Math.min(dpr,ph?2:1.5):q===1?Math.min(dpr,ph?1.6:1):Math.min(dpr,ph?1.2:0.75));
   const sh=q>0;if(sun.castShadow!==sh){sun.castShadow=sh}sun.shadow.mapSize.set(q===2?1024:512,q===2?1024:512);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   renderer.shadowMap.type=q===2?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;resize()}
 let QL=2;const PERF={sum:0,n:0,skip:1.5};
@@ -638,10 +645,10 @@ function wrapLines(x,text,maxW){const words=String(text).split(' ');const L=[];l
 function fitText(x,text,maxW,maxH,maxS,weight=800){for(let s=maxS;s>=14;s-=2){x.font=`${weight} ${s}px ${FONT}`;const L=wrapLines(x,text,maxW);if(L.length*s*1.1<=maxH&&L.every(l=>x.measureText(l).width<=maxW))return{s,L}}x.font=`${weight} 14px ${FONT}`;return{s:14,L:wrapLines(x,text,maxW)}}
 function drawLines(x,f,cx,cy,fill,stroke,lh=1.08){x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const tot=f.L.length*f.s*lh;let y=cy-tot/2+f.s*lh/2;for(const l of f.L){if(stroke){x.lineWidth=f.s*.17;x.strokeStyle=stroke;x.strokeText(l,cx,y)}x.fillStyle=fill;x.fillText(l,cx,y);y+=f.s*lh}}
 function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
-function tex(c){const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function tex(c){const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
 const OPTC=['#1fa855','#2f74ff','#9346f0'];
 function panelTex(text,color,state){
-  const c=document.createElement('canvas');c.width=256;c.height=316;const x=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=512;c.height=632;const x=c.getContext('2d');x.scale(2,2);
   x.fillStyle=state==='bad'?'#d83b3b':state==='off'?'#9aa0ad':state==='good'?'#ffc93c':color;x.fillRect(0,0,256,316);
   x.fillStyle='rgba(255,255,255,.16)';x.fillRect(16,16,224,284);
   x.strokeStyle='#1b2440';x.lineWidth=12;x.strokeRect(6,6,244,304);
@@ -650,18 +657,18 @@ function panelTex(text,color,state){
   return tex(c);
 }
 function signTex(q,big){
-  const c=document.createElement('canvas');c.width=1024;c.height=180;const x=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=2048;c.height=360;const x=c.getContext('2d');x.scale(2,2);
   x.fillStyle='#fffaf0';x.fillRect(0,0,1024,180);x.strokeStyle='#1b2440';x.lineWidth=12;x.strokeRect(6,6,1012,168);
   if(big){const f=fitText(x,q,960,62,40);drawLines(x,f,512,44,'#1b2440');const g=fitText(x,big,960,96,84);drawLines(x,g,512,122,'#2f74ff','#1b2440')}
   else{const f=fitText(x,q,960,150,62);drawLines(x,f,512,90,'#1b2440')}
   return tex(c);
 }
 function bubbleTex(text,bg='#fffaf0',fg='#1b2440',w=512,h=200){
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);
   x.fillStyle=bg;x.strokeStyle='#1b2440';x.lineWidth=10;rrect(x,8,8,w-16,h-16,38);x.fill();x.stroke();
   const f=fitText(x,text,w-60,h-40,72);drawLines(x,f,w/2,h/2,fg);return tex(c);
 }
-function sprite(t,sx,sy){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(sx,sy,1);return s}
+function sprite(t,sx,sy){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));s.scale.set(sx,sy,1);return s}
 
 /* ================= AVATARS ================= */
 const CHARS={
@@ -931,9 +938,9 @@ function gateStation(cx,top,z0,q,idx){
   for(const [a,b] of [[-8,-6.7],[-3.3,-1.7],[1.7,3.3],[6.7,8]]){const w=b-a;const m=box(w,7,0.8,WC);m.position.set(cx+(a+b)/2,top+3.5,zw);keep(m);st.walls.push(addSolid(cx+(a+b)/2,top+12,zw,w,12,0.8,'wall'))}
   const lin=box(16,2.8,0.8,WC);lin.position.set(cx,top+5.6,zw);keep(lin);st.walls.push(addSolid(cx,top+12,zw,16,7.8,0.8,'wall'));
   for(let k=0;k<5;k++){const b=box(1.2,0.6,1,WC);b.position.set(cx-6.4+k*3.2,top+7.3,zw);keep(b)}
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(15.6,2.6),new THREE.MeshBasicMaterial({map:signTex(q.q,q.big)}));sg.position.set(cx,top+5.6,zw+0.42);keep(sg);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(15.6,2.6),new THREE.MeshBasicMaterial({fog:false,map:signTex(q.q,q.big)}));sg.position.set(cx,top+5.6,zw+0.42);keep(sg);
   [-5,0,5].forEach((gx,i)=>{
-    const ans=q.o[i];const t=panelTex(ans,OPTC[i]);const fm=new THREE.MeshBasicMaterial({map:t});const sm=TM({color:OPTC[i]});
+    const ans=q.o[i];const t=panelTex(ans,OPTC[i]);const fm=new THREE.MeshBasicMaterial({fog:false,map:t});const sm=TM({color:OPTC[i]});
     const m=new THREE.Mesh(new THREE.BoxGeometry(3.4,4.2,0.5),[sm,sm,sm,sm,fm,sm]);m.position.set(cx+gx,top+2.1,zw);keep(m);
     const s=addSolid(cx+gx,top+4.2,zw,3.4,4.2,0.5,'panel',{st,i,ans,mesh:m,fm,sm});st.panels.push(s);st.walls.push(s);
   });
@@ -1687,13 +1694,15 @@ $('#wardBtn').addEventListener('click',openWardrobe);
 $('#wardBack').addEventListener('click',openMap);
 $('#allOpen').addEventListener('click',()=>{SAVE.allOpen=!SAVE.allOpen;save();renderMap();$('#allOpen').focus()});
 $('#pauseBtn').addEventListener('click',pauseGame);
+let rotateOk=false;$('#rotateOk').addEventListener('click',()=>{rotateOk=true;$('#rotate').hidden=true});
 
 /* ================= LOOP ================= */
 let time=0,last=performance.now();
 function frame(now){
   requestAnimationFrame(frame);const raw=(now-last)/1000||0.016;const dt=Math.min(0.033,raw);last=now;time+=dt;if(state==='play'&&raw<0.25)perfWatch(raw);
   pollPad(dt);
-  if(state==='play'){update(dt);updateCamera(dt);if($('#touch').hidden===TOUCH)$('#touch').hidden=!TOUCH}
+  const rot=TOUCH&&!rotateOk&&innerHeight>innerWidth&&innerWidth<700&&(state==='play'||state==='menu'||state==='map');if($('#rotate').hidden===rot)$('#rotate').hidden=!rot;
+  if(state==='play'&&rot){}else if(state==='play'){update(dt);updateCamera(dt);if($('#touch').hidden===TOUCH)$('#touch').hidden=!TOUCH}
   else if(state==='menu'||state==='map'||state==='shop'||state==='wardrobe')updateMenu(dt);
   else if(state==='modal'&&P.av&&P.done){P.yaw+=dt*3;P.av.g.rotation.y=P.yaw;animAvatar(P.av,0,false,time,true,0);updateCamera(dt)}
   if(state!=='pause')updateFx(dt);
