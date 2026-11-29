@@ -152,6 +152,79 @@ button:focus-visible{outline:6px solid var(--sun);outline-offset:3px}
   .tile .kind{position:static;align-self:flex-start}
   #hud .lvl span{display:none}
 }
+
+/* ---- telefon: dokunmatik düzen (dikey ve yatay) ---- */
+body.touchmode #keysHint{display:none}
+body.touchmode #padStatus:not(.ok){display:none}
+body.touchmode .lvl{padding:2px 10px 4px;border-width:3px;box-shadow:0 3px 0 var(--ink);border-radius:12px}
+body.touchmode .lvl b{font-size:18px}
+body.touchmode .lvl span{display:none}
+body.touchmode .chip{font-size:16px;padding:1px 8px;border-width:2px}
+body.touchmode .chip .coin-i{width:16px;height:16px}
+body.touchmode .hearts svg{width:17px;height:17px}
+body.touchmode .hud-l{gap:5px}
+body.touchmode .stats{gap:5px}
+body.touchmode .iconbtn{width:46px;height:46px;font-size:19px;border-width:3px;box-shadow:0 3px 0 var(--ink);border-radius:12px}
+body.touchmode .pchip{font-size:14px;padding:2px 8px 2px 4px}
+body.touchmode .pchip svg{width:20px;height:20px}
+body.touchmode #qbar{bottom:auto;border-width:3px;box-shadow:0 4px 0 var(--ink);border-radius:16px}
+body.touchmode #toast{font-size:clamp(28px,7vw,54px);-webkit-text-stroke:5px var(--ink);text-shadow:0 5px 0 var(--ink);top:46%}
+body.touchmode #sub{font-size:clamp(15px,3.6vw,22px);top:calc(46% + 44px);border-radius:12px}
+body.touchmode #bossbar{padding:3px 10px;border-width:3px;gap:8px}
+body.touchmode #bossName{font-size:15px}
+body.touchmode .bar{height:14px;width:clamp(90px,26vw,220px)}
+/* dikey */
+@media (max-aspect-ratio:1/1){
+  body.touchmode #qbar{top:calc(max(12px,env(safe-area-inset-top,0px)) + 104px);width:calc(100% - 24px);padding:6px 10px 10px}
+  body.touchmode #qText{font-size:17px}
+  body.touchmode #qBig{font-size:24px;-webkit-text-stroke:1px var(--ink)}
+  body.touchmode #qOpts{gap:8px;margin-top:6px}
+  body.touchmode .opt{font-size:20px;border-width:3px;padding:0 .5em}
+  body.touchmode .opt.long{font-size:14px;max-width:32%}
+  body.touchmode #bossbar{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 150px)}
+  #joy{width:130px;height:130px}
+  #jumpBtn{width:100px;height:100px;font-size:19px}
+  #atkBtn{width:80px;height:80px;font-size:17px;right:max(34px,calc(env(safe-area-inset-right,0px) + 34px));bottom:max(150px,calc(env(safe-area-inset-bottom,0px) + 150px))}
+}
+/* yatay telefon (alçak ekran) */
+@media (min-aspect-ratio:1/1) and (max-height:540px){
+  body.touchmode #qbar{top:max(8px,env(safe-area-inset-top,0px));left:50%;width:min(50vw,560px);padding:3px 10px 7px}
+  body.touchmode #qText{font-size:14px;line-height:1.1}
+  body.touchmode #qBig{font-size:19px;-webkit-text-stroke:1px var(--ink)}
+  body.touchmode #qOpts{gap:6px;margin-top:4px}
+  body.touchmode .opt{font-size:16px;border-width:2px;padding:0 .45em;border-radius:10px}
+  body.touchmode .opt.long{font-size:12px;max-width:32%}
+  body.touchmode .hud-l{max-width:24vw}
+  body.touchmode .stats{flex-direction:column;align-items:flex-start}
+  body.touchmode #bossbar{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  body.touchmode #sub{top:auto;bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:min(48vw,520px)}
+  #joy{width:118px;height:118px;left:max(18px,calc(env(safe-area-inset-left,0px) + 18px));bottom:max(14px,calc(env(safe-area-inset-bottom,0px) + 14px))}
+  #joy i{width:52px;height:52px;margin:-26px 0 0 -26px}
+  #jumpBtn{width:90px;height:90px;font-size:17px;right:max(18px,calc(env(safe-area-inset-right,0px) + 18px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 16px))}
+  #atkBtn{width:72px;height:72px;font-size:15px;right:max(122px,calc(env(safe-area-inset-right,0px) + 122px));bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 20px))}
+}
+/* alçak ekranda menüler */
+@media (max-height:540px){
+  .logo .pre{font-size:22px;-webkit-text-stroke:2px var(--ink)}
+  .logo .big{font-size:40px;-webkit-text-stroke:4px var(--ink);text-shadow:0 4px 0 var(--ink)}
+  .logo .tag{font-size:12px;margin-top:6px}
+  #title .bottom{gap:8px;bottom:max(10px,env(safe-area-inset-bottom,0px))}
+  .arrow{width:46px;height:46px;font-size:28px;border-width:3px;box-shadow:0 3px 0 var(--ink)}
+  .nameplate{min-width:min(240px,44vw);border-width:3px;box-shadow:0 3px 0 var(--ink);padding:.15em .8em}
+  .nameplate b{font-size:22px}.nameplate span{font-size:12px}
+  #playBtn{font-size:20px;padding:.25em 1em}
+  .keys{font-size:12px;padding:.3em .7em}
+  #shareUrl{display:none}
+  .sharebox .btn{font-size:14px}
+  .mapcard{padding:10px 12px 12px;border-width:4px;box-shadow:0 5px 0 var(--ink);border-radius:18px}
+  .mapcard h2{font-size:24px}.mapcard header{gap:8px;margin-bottom:4px}
+  .coinpill{font-size:18px}
+  .tile{padding:5px 8px 6px}.tile .num{font-size:22px}
+  .card{padding:12px 16px;border-width:4px;box-shadow:0 5px 0 var(--ink)}
+  .card h2{font-size:26px}.card p{font-size:14px;margin-top:4px}
+  #mStars{margin-top:4px}#mStars svg{width:40px;height:40px}
+  #mBtns{gap:8px;margin-top:10px}#mBtns .btn{font-size:17px;padding:.25em .8em;border-width:3px;box-shadow:0 4px 0 var(--ink)}
+}
 @media (prefers-reduced-motion:reduce){#toast,#flash{transition:none}}
 </style>
 
@@ -533,6 +606,8 @@ function perfWatch(rawDt){if(SAVE.qMode!=='auto'||QL===0)return;if(PERF.skip>0){
   if(PERF.n>=150){const avg=PERF.sum/PERF.n;PERF.sum=0;PERF.n=0;if(avg>0.024){SAVE.q=QL-1;save();applyQuality(SAVE.q);PERF.skip=2;sub('Oyun daha akıcı olsun diye grafik ayarını '+QNAME[QL]+' yaptım.',3)}}}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?72:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
+addEventListener('orientationchange',()=>{setTimeout(resize,150);setTimeout(resize,600)});
+if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 
 const GRAD=new THREE.DataTexture(new Uint8Array([105,105,105,255,180,180,180,255,255,255,255,255]),3,1,THREE.RGBAFormat);GRAD.minFilter=GRAD.magFilter=THREE.NearestFilter;GRAD.generateMipmaps=false;GRAD.needsUpdate=true;
 function TM(o){o=o||{};delete o.flatShading;o.gradientMap=GRAD;return new THREE.MeshToonMaterial(o)}
@@ -1135,8 +1210,8 @@ document.addEventListener('contextmenu',e=>{if(!(e.target&&e.target.closest&&e.t
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 for(const id of ['jumpBtn','atkBtn','joy'])$('#'+id).addEventListener('touchstart',e=>{e.preventDefault()},{passive:false});
 $('#atkBtn').addEventListener('pointerdown',e=>{e.preventDefault();lastInput='touch';attackPress()});
-let TOUCH=matchMedia('(pointer:coarse)').matches;
-addEventListener('touchstart',()=>{TOUCH=true},{passive:true});
+let TOUCH=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touchmode',TOUCH);
+addEventListener('touchstart',()=>{if(!TOUCH){TOUCH=true;document.body.classList.add('touchmode')}},{passive:true});
 addEventListener('gamepadconnected',e=>{if(e.gamepad&&padOk(e.gamepad)){PAD.idx=e.gamepad.index;PAD.prev=e.gamepad.buttons.map(x=>!!x.pressed);padFound(e.gamepad)}padStatT=0});
 addEventListener('gamepaddisconnected',e=>{if(e.gamepad&&e.gamepad.index===PAD.idx)PAD.idx=null;padSeen=false;padStatT=0;sub('Oyun kolu çıkarıldı.',2.5)});
 addEventListener('pointerdown',()=>{try{window.focus()}catch(e){}setPadMode(false)},{capture:true});
@@ -1629,6 +1704,7 @@ function frame(now){
 window.__game={get info(){return renderer.info.render},get QL(){return QL},applyQuality,startLevel,openShop,openWardrobe,get P(){return P},get stations(){return stations},get boss(){return boss},get enemies(){return enemies},LV,genQs,GEN,givePower,get state(){return state},SAVE,cycleChar};
 updateKeysHint();
 const fontsReady=(document.fonts&&document.fonts.load)?Promise.race([Promise.all([document.fonts.load("800 40px 'Baloo 2'"),document.fonts.load("800 40px 'Nunito'")]),new Promise(r=>setTimeout(r,1800))]):Promise.resolve();
+if(matchMedia('(pointer:coarse)').matches&&!SAVE.qPhone){SAVE.qPhone=1;if(SAVE.qMode==='auto')SAVE.q=Math.min(SAVE.q??2,1);save()}
 applyQuality(SAVE.qMode==='auto'?(SAVE.q??2):SAVE.qMode);
 fontsReady.catch(()=>{}).then(()=>{buildShowcase();toTitle();requestAnimationFrame(frame)});
 })();

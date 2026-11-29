@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2 Kırmızı Oyunları</title>
+<title>Yalkın Öğretmenin Oyunları</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b6a9c">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2 Kırmızı">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yalkın Öğretmen">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
@@ -19,7 +19,7 @@ a.t{background:#ffc93c}
 small{color:#dff4ff;font-weight:600;max-width:52ch;line-height:1.5}
 #share{font:inherit;font-size:20px;color:#16283a;background:#ffc93c;border:4px solid #16283a;border-radius:999px;padding:12px 26px;box-shadow:0 6px 0 #16283a;cursor:pointer}#share:active{transform:translateY(4px);box-shadow:0 2px 0 #16283a}
 </style></head><body>
-<h1>2 Kırmızı Oyunları</h1>
+<h1>Yalkın Öğretmenin Oyunları</h1>
 <p>Bir oyun seç ve yelken aç!</p>
 <div class="grid">
 <a href="bilgi/" id="g1"><span class="ic">🏝️</span><b>Bilgi Adaları</b><span>Matematik, Türkçe, Hayat Bilgisi</span></a>
@@ -31,7 +31,7 @@ small{color:#dff4ff;font-weight:600;max-width:52ch;line-height:1.5}
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 const URL0="https://yalkin-avci.github.io/yalkin-avci-oyunlar/";
 document.getElementById("share").onclick=async e=>{const b=e.currentTarget;
- try{if(navigator.share){await navigator.share({title:"2 Kırmızı Oyunları",text:"Bilgi Adaları ve Caner'in Bilgi Dünyası oyunlarını oyna!",url:URL0});return}}catch(err){if(err&&err.name==="AbortError")return}
+ try{if(navigator.share){await navigator.share({title:"Yalkın Öğretmenin Oyunları",text:"Bilgi Adaları ve Caner'in Bilgi Dünyası oyunlarını oyna!",url:URL0});return}}catch(err){if(err&&err.name==="AbortError")return}
  try{await navigator.clipboard.writeText(URL0);b.textContent="✔ Bağlantı kopyalandı"}catch(err){prompt("Bağlantıyı kopyala:",URL0)}setTimeout(()=>b.textContent="🔗 Bağlantıyı paylaş",2500)};
 let f=0,prev={};const L=[...document.querySelectorAll(".grid a")];
 (function gp(){try{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(g){const b=i=>g.buttons[i]&&g.buttons[i].pressed,ax=g.axes[0]||0,n={l:b(14)||ax<-.5,r:b(15)||ax>.5,a:b(0)};
