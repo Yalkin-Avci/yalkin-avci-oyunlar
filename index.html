@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adalar Oyunları</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b6a9c">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Adalar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:#1b6a9c radial-gradient(ellipse at 20% 0%,#2a88bf,transparent 60%);color:#fffaf0;font:700 18px "Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px,env(safe-area-inset-top)) 16px 24px;min-height:100vh;text-align:center}
+h1{font-size:clamp(32px,6vw,52px);margin:0;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+p{margin:0;color:#dff4ff;max-width:40ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;width:min(720px,100%)}
+a{display:block;text-decoration:none;color:#16283a;background:#fffaf0;border:4px solid #16283a;border-radius:28px;padding:22px 18px;box-shadow:0 8px 0 #16283a;transition:transform .12s}
+a:hover,a:focus-visible{transform:translateY(-3px);outline:4px solid #ffc93c;outline-offset:4px}
+a b{display:block;font-size:30px;line-height:1.1}a span{color:#5b6b7a;font-size:16px}
+a.t{background:#ffc93c}
+.ic{font-size:44px;line-height:1;display:block;margin-bottom:6px}
+small{color:#dff4ff;font-weight:600;max-width:52ch;line-height:1.5}
+</style></head><body>
+<h1>Adalar Oyunları</h1>
+<p>Bir oyun seç ve yelken aç!</p>
+<div class="grid">
+<a href="bilgi/" id="g1"><span class="ic">🏝️</span><b>Bilgi Adaları</b><span>2. sınıf · Matematik, Türkçe, Hayat Bilgisi</span></a>
+<a href="turkce/" class="t" id="g2"><span class="ic">📚</span><b>Türkçe Adaları</b><span>5. sınıf · Türkçe</span></a>
+</div>
+<small>Telefonda ekran düğmeleriyle, bilgisayarda ok tuşları / WASD, Boşluk ve X ile, oyun koluyla da oynanır. Ana ekrana eklersen uygulama gibi açılır, internet olmadan da çalışır.</small>
+<script>
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+let f=0,prev={};const L=[...document.querySelectorAll("a")];
+(function gp(){try{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(g){const b=i=>g.buttons[i]&&g.buttons[i].pressed,ax=g.axes[0]||0,n={l:b(14)||ax<-.5,r:b(15)||ax>.5,a:b(0)};
+if(n.l&&!prev.l){f=0;L[f].focus()}if(n.r&&!prev.r){f=1;L[f].focus()}if(n.a&&!prev.a){(document.activeElement.tagName==="A"?document.activeElement:L[0]).click()}prev=n}}catch(e){}requestAnimationFrame(gp)})();
+</script>
+</body></html>
