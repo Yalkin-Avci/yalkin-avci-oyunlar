@@ -47,8 +47,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6.5vw,62px);l
 .prow:first-of-type{border-top:0}
 .ptag{font-family:var(--display);font-weight:800;font-size:20px;color:#fff;border-radius:12px;padding:4px 12px;border:3px solid var(--ink);white-space:nowrap}
 .cpick{display:flex;gap:6px;flex-wrap:wrap}
-.cbtn{width:64px;height:72px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:0;display:grid;place-items:center;position:relative}
-.cbtn canvas{width:58px;height:66px}
+.cbtn{width:80px;height:98px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:2px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;color:var(--ink);position:relative}
+.cbtn canvas{width:56px;height:62px}.cbtn .cn{font-weight:900;font-size:13.5px;line-height:1.05;text-align:center;padding:0 2px}
 .cbtn.on{background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
 .cbtn:disabled{opacity:.3}
 .pname{grid-column:2;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font:800 18px var(--body);color:var(--ink);width:min(320px,100%)}
@@ -126,6 +126,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6.5vw,62px);l
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
 .rotateNote{display:none}
 @media (max-height:520px){.qtext{font-size:22px;margin-bottom:8px}.opt{padding:8px 12px;font-size:19px}.opt .lt{width:32px;height:32px}.qimg{max-height:22vh}#qcard{padding:12px 18px 14px}.fb{margin-top:8px;padding:8px 12px;font-size:16px}}
+@media (max-width:640px){.prow{grid-template-columns:1fr}.ptag{justify-self:start}.pname{grid-column:1;width:100%}.cpick{gap:5px}.cbtn{width:calc(25% - 4px);min-width:66px;height:90px}.cbtn canvas{width:48px;height:54px}.cbtn .cn{font-size:12.5px}.count{min-width:54px;font-size:21px;padding:6px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -989,36 +990,42 @@ function syncSnd(){$("#sndBtn1").textContent=muted?"🔇 Ses kapalı":"🔊 Ses"
 $("#sndBtn1").onclick=()=>{muted=!muted;store.set("ym-muted",muted);syncSnd();SFX.tap()};
 
 /* ---------- arka plan müziği (WebAudio ile üretilir, dosya gerekmez) ---------- */
-const MUS={on:store.get("ym-music",true),playing:false,step:0,next:0,timer:0,gain:null,noise:null,mode:"menu"};
+const MUS={on:store.get("ym-music",true),playing:false,gain:null,mode:"menu",bufs:{},src:null,srcG:null,rendering:null,unlocked:false};
 const NOTE=n=>{if(!n)return 0;const m=n.match(/^([A-G])(#?)(\d)$/),k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(k+(+m[3]+1)*12-69)/12)};
 const MEL=("E5 - G5 - C6 - G5 E5|A5 - G5 E5 C5 - D5 E5|F5 - A5 - C6 - A5 F5|G5 - B5 G5 D5 - . .|E5 G5 C6 - B5 A5 G5 -|A5 - E5 - C5 D5 E5 -|F5 E5 D5 - A5 G5 F5 -|G5 - D5 - G5 - . .|"+
  "A5 - C6 A5 G5 - F5 -|G5 - B5 G5 D6 - B5 -|G5 - E5 G5 B5 - G5 -|A5 - E5 A5 C6 - B5 A5|F5 A5 C6 - D6 C6 A5 -|G5 B5 D6 - B5 G5 D5 -|E5 G5 C6 E6 D6 C6 B5 -|C6 - G5 - C6 . . .").split("|").map(b=>b.trim().split(/\s+/));
 const CHORD=["C","Am","F","G","C","Am","F","G","F","G","Em","Am","F","G","C","C"];
 const ROOT={C:["C3","G3"],Am:["A2","E3"],F:["F2","C3"],G:["G2","D3"],Em:["E2","B2"]};
-function musVoice(t,f,dur,type,vol){if(!f)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(MUS.gain);o.start(t);o.stop(t+dur+.05)}
-function musKick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.connect(g).connect(MUS.gain);o.start(t);o.stop(t+.17)}
-function musHat(t,v){if(!MUS.noise){const b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;MUS.noise=b}
-  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=MUS.noise;f.type="highpass";f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(f).connect(g).connect(MUS.gain);s.start(t);s.stop(t+.05)}
-function musTick(){if(!MUS.playing||!ac||ac.state!=="running")return;const game=MUS.mode==="game",e=game?.25:.29;if(MUS.next<ac.currentTime-.1)MUS.next=ac.currentTime+.05;
-  while(MUS.next<ac.currentTime+.15){const t=MUS.next,i=MUS.step%128,bar=Math.floor(i/8),b=i%8,n=MEL[bar][b];
-    if(n&&n!=="-"&&n!=="."){let len=1;while(b+len<8&&MEL[bar][b+len]==="-")len++;musVoice(t,NOTE(n),e*len*.92,"square",game?.045:.035);musVoice(t,NOTE(n)*2,e*.5,"triangle",.012)}
-    const r=ROOT[CHORD[bar]];if(b===0||b===4)musVoice(t,NOTE(r[0]),e*1.6,"triangle",.16);if(b===2||b===6)musVoice(t,NOTE(r[1]),e*1.2,"triangle",.12);if(b===7)musVoice(t,NOTE(r[0])*2,e*.8,"triangle",.08);
-    if(game){if(b===0||b===4)musKick(t);if(b%2===1)musHat(t,.05);if(b===2||b===6)musHat(t,.09)}else if(b===0)musHat(t,.03);
-    MUS.next+=e;MUS.step++}}
-function musStart(){if(!MUS.on||(MUS.playing&&ac&&ac.state==="running"))return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
-  if(!MUS.gain){MUS.gain=ac.createGain();MUS.gain.gain.value=.55;MUS.gain.connect(ac.destination)}MUS.gain.gain.setValueAtTime(.55,ac.currentTime);
-  MUS.playing=true;MUS.next=ac.currentTime+.1;clearInterval(MUS.timer);MUS.timer=setInterval(musTick,30)}catch(e){}}
-function musStop(){MUS.playing=false;clearInterval(MUS.timer);if(MUS.gain&&ac)try{MUS.gain.gain.setTargetAtTime(.0001,ac.currentTime,.05)}catch(e){}}
-function musMode(m){if(MUS.mode===m)return;MUS.mode=m;MUS.step=Math.floor(MUS.step/8)*8}
 function syncMus(){$("#musBtn1").textContent=MUS.on?"🎵 Müzik":"🔕 Müzik kapalı";const b=$("#musBtn2");if(b)b.textContent=MUS.on?"🎵 Müzik: Açık":"🔕 Müzik: Kapalı"}
 $("#musBtn1").onclick=()=>{MUS.on=!MUS.on;store.set("ym-music",MUS.on);syncMus();if(MUS.on)musStart();else musStop()};
+/* Müzik bir kez çevrimdışı üretilip döngü olarak çalınır; sekme değişse de kesilmez. */
+function renderLoop(mode){const game=mode==="game",e=game?.25:.29,dur=128*e,sr=22050,OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const oc=new OAC(1,Math.ceil(sr*dur),sr),out=oc.createGain();out.gain.value=1;out.connect(oc.destination);
+  const V=(t,f,d,type,vol)=>{if(!f)return;const o=oc.createOscillator(),g=oc.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(Math.min(dur,t+d+.05))};
+  const K=t=>{const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.connect(g).connect(out);o.start(t);o.stop(t+.17)};
+  const nb=oc.createBuffer(1,Math.floor(sr*.05),sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const Hh=(t,v)=>{const s=oc.createBufferSource(),f=oc.createBiquadFilter(),g=oc.createGain();s.buffer=nb;f.type="highpass";f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.05)};
+  for(let i=0;i<128;i++){const t=i*e,bar=Math.floor(i/8),b=i%8,n=MEL[bar][b];
+    if(n&&n!=="-"&&n!=="."){let len=1;while(b+len<8&&MEL[bar][b+len]==="-")len++;V(t,NOTE(n),e*len*.92,"square",game?.045:.035);V(t,NOTE(n)*2,e*.5,"triangle",.012)}
+    const r=ROOT[CHORD[bar]];if(b===0||b===4)V(t,NOTE(r[0]),e*1.6,"triangle",.16);if(b===2||b===6)V(t,NOTE(r[1]),e*1.2,"triangle",.12);if(b===7)V(t,NOTE(r[0])*2,e*.8,"triangle",.08);
+    if(game){if(b===0||b===4)K(t);if(b%2===1)Hh(t,.05);if(b===2||b===6)Hh(t,.09)}else if(b===0)Hh(t,.03)}
+  return new Promise((res,rej)=>{oc.oncomplete=ev=>res(ev.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(res,rej)})}
+function musBuf(mode){if(MUS.bufs[mode])return Promise.resolve(MUS.bufs[mode]);if(!MUS.bufs["_"+mode])MUS.bufs["_"+mode]=renderLoop(mode).then(b=>(MUS.bufs[mode]=b));return MUS.bufs["_"+mode]}
+function musPlay(mode,fade){if(!ac||!MUS.gain)return;musBuf(mode).then(buf=>{if(!MUS.on||MUS.mode!==mode)return;
+  const now=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.loop=true;g.gain.setValueAtTime(fade?.0001:1,now);if(fade)g.gain.exponentialRampToValueAtTime(1,now+.6);src.connect(g).connect(MUS.gain);src.start(now);
+  const old=MUS.src,og=MUS.srcG;if(old){try{og.gain.setTargetAtTime(.0001,now,.15);old.stop(now+.8)}catch(e){}}MUS.src=src;MUS.srcG=g;MUS.playing=true}).catch(()=>{})}
+function musStart(){if(!MUS.on)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume().catch(()=>{});
+  if(!MUS.gain){MUS.gain=ac.createGain();MUS.gain.connect(ac.destination)}MUS.gain.gain.cancelScheduledValues(ac.currentTime);MUS.gain.gain.setValueAtTime(.55,ac.currentTime);
+  if(!MUS.src)musPlay(MUS.mode,true);MUS.playing=true}catch(e){}}
+function musStop(){MUS.playing=false;if(MUS.src&&ac){try{MUS.srcG.gain.setTargetAtTime(.0001,ac.currentTime,.06);MUS.src.stop(ac.currentTime+.5)}catch(e){}MUS.src=null;MUS.srcG=null}}
+function musMode(m){if(MUS.mode===m)return;MUS.mode=m;if(MUS.on&&MUS.src)musPlay(m,true)}
 function audioUnlock(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!ac)ac=new AC();
   if(!MUS.unlocked){const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);MUS.unlocked=true}
-  if(ac.state!=="running"){const p=ac.resume();if(p&&p.then)p.then(()=>{if(MUS.on){MUS.playing=false;musStart()}}).catch(()=>{})}
-  if(MUS.on&&!MUS.playing)musStart()}catch(e){}}
+  if(ac.state!=="running")ac.resume().catch(()=>{});
+  if(MUS.on&&!MUS.src)musStart()}catch(e){}}
 for(const ev of ["pointerdown","pointerup","touchend","click","keydown"])addEventListener(ev,audioUnlock,{capture:true,passive:true});
-document.addEventListener("visibilitychange",()=>{if(!ac)return;if(document.hidden){if(ac.state==="running")ac.suspend().catch(()=>{})}else{ac.resume().then(()=>{if(MUS.on){MUS.playing=false;musStart()}}).catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac&&ac.state!=="running")ac.resume().catch(()=>{})});
 addEventListener("pageshow",()=>{if(ac&&ac.state!=="running")ac.resume().catch(()=>{})});
 
 /* ---------- ekranlar ---------- */
@@ -1045,7 +1052,7 @@ function renderPlayers(){const box=$("#players");box.replaceChildren();
   for(let p=0;p<setup.n;p++){const used=setup.chars.slice(0,setup.n).filter((c,i)=>i!==p);
     if(used.includes(setup.chars[p])){setup.chars[p]=CH.map(c=>c[0]).find(k=>!used.includes(k))}
     const pick=h("div",{class:"cpick"});
-    for(const [k,nm] of CH){const b=h("button",{class:"cbtn"+(setup.chars[p]===k?" on":""),type:"button",title:nm,"aria-label":nm},charCanvas(k,58,66));b.disabled=used.includes(k);
+    for(const [k,nm] of CH){const b=h("button",{class:"cbtn"+(setup.chars[p]===k?" on":""),type:"button",title:nm,"aria-label":nm},charCanvas(k,56,62),h("span",{class:"cn"},nm));b.disabled=used.includes(k);
       b.onclick=()=>{setup.chars[p]=k;SFX.tap();renderPlayers()};pick.append(b)}
     const inp=h("input",{class:"pname",type:"text",maxlength:"14",placeholder:CHM[setup.chars[p]][1]+" (isim yazabilirsin)",value:setup.names[p]||""});
     inp.oninput=()=>{setup.names[p]=inp.value};
