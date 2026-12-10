@@ -1,0 +1,329 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Konuşan Caner</title>
+<meta name="theme-color" content="#1b6a9c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Konuşan Caner">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfeeff;font:800 20px "Trebuchet MS",system-ui,sans-serif;color:#16283a;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+#top{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none}
+#top>*{pointer-events:auto}
+.btn{font:inherit;color:#16283a;background:#fffaf0;border:4px solid #16283a;border-radius:999px;box-shadow:0 5px 0 #16283a;cursor:pointer;padding:8px 16px;font-size:clamp(17px,2.6vw,24px);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #16283a}
+#title{flex:1;text-align:center;font-size:clamp(22px,4vw,40px);color:#16283a;text-shadow:0 2px 0 #fff;pointer-events:none}
+#mic{position:relative;overflow:hidden}
+#mic .lv{position:absolute;left:0;bottom:0;height:100%;width:calc(var(--lv,0)*100%);background:#7be08a;opacity:.55;transition:width .06s;z-index:0}
+#mic span{position:relative;z-index:1}
+#mic.off{background:#ffd0c8}
+#status{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:#fffaf0;border:4px solid #16283a;border-radius:22px;padding:8px 18px;font-size:clamp(18px,3vw,30px);max-width:92vw;text-align:center;box-shadow:0 5px 0 rgba(22,40,58,.35);pointer-events:none;transition:background .2s}
+#status.lis{background:#c8f5cf}#status.talk{background:#ffe680}#status.err{background:#ffd0c8}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 10px max(12px,env(safe-area-inset-bottom))}
+#bar .btn{font-size:clamp(17px,2.7vw,26px);padding:10px 16px}
+#start{position:fixed;inset:0;background:rgba(27,106,156,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fffaf0;text-align:center;padding:20px}
+#start h1{margin:0;font-size:clamp(40px,8vw,76px);text-shadow:0 4px 0 #16283a}
+#start p{margin:0;font-size:clamp(18px,3vw,28px);max-width:30ch;line-height:1.35}
+#start .go{font-size:clamp(28px,5vw,46px);padding:14px 40px;background:#ffc93c}
+#start small{font-size:clamp(15px,2.2vw,20px);color:#dff4ff;max-width:42ch;line-height:1.4}
+</style></head><body>
+<canvas id="cv"></canvas>
+<div id="top"><a class="btn" href="../" id="back">← Oyunlar</a><div id="title">Konuşan Caner</div><button class="btn" id="mic" type="button"><i class="lv"></i><span id="micT">🎤 Açık</span></button></div>
+<div id="status" hidden>Bir şey söyle, Caner taklit etsin!</div>
+<div id="bar" hidden>
+<button class="btn" data-a="quack">🦆 Vak!</button>
+<button class="btn" data-a="dance">💃 Dans</button>
+<button class="btn" data-a="sneeze">🤧 Hapşu</button>
+<button class="btn" data-a="angry">😡 Kızgın</button>
+<button class="btn" data-a="shy">😊 Utangaç</button>
+</div>
+<div id="start">
+<h1>Konuşan Caner</h1>
+<p>Caner'e bir şey söyle, o da seni taklit etsin! Kafasına, karnına, kanatlarına ve ayaklarına dokun.</p>
+<button class="btn go" id="go" type="button">▶ Başla</button>
+<small>Mikrofon izni sorulunca “İzin ver”e dokun. Sesin hiçbir yere kaydedilmez. Telefonda dikey tutunca daha büyük görünür. iPhone ve iPad'de sessiz mod kapalı olmalı.</small>
+</div>
+<script>
+"use strict";
+const INK="#16283a",Y="#ffd23f",YD="#f2b51d",OR="#f28c28";
+const cv=document.getElementById("cv"),cx2=cv.getContext("2d");
+const $=id=>document.getElementById(id);
+let W=0,H=0,DPR=1,S=1,CX=0,FY=0,bg=null;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a);
+function mix(c1,c2,k){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const a=p(c1),b=p(c2);return"rgb("+a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(",")+")"}
+
+/* ---------- yerleşim ve arka plan ---------- */
+function layout(){
+ DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ const barH=$("bar").hidden?20:$("bar").offsetHeight+10;
+ const topH=($("status").hidden?70:$("status").getBoundingClientRect().bottom+12);
+ FY=H-barH-Math.max(14,H*.03);
+ const avail=FY-topH-10;
+ S=Math.max(.35,Math.min(W*.86/250,avail/330));
+ CX=W/2;
+ drawBg();
+}
+function drawBg(){
+ bg=document.createElement("canvas");bg.width=cv.width;bg.height=cv.height;
+ const c=bg.getContext("2d");c.scale(DPR,DPR);
+ const fl=FY-26*S;
+ let g=c.createLinearGradient(0,0,0,fl);g.addColorStop(0,"#9fdcff");g.addColorStop(1,"#e4f6ff");c.fillStyle=g;c.fillRect(0,0,W,fl);
+ // duvar şeritleri
+ c.fillStyle="rgba(255,255,255,.25)";for(let x=0;x<W;x+=60)c.fillRect(x,0,26,fl);
+ // pencere
+ const ww=Math.min(W*.24,180),wh=ww*.8,wx=Math.max(14,W*.06),wy=Math.max(90,H*.16);
+ if(W>360){c.fillStyle="#7fd0ff";c.fillRect(wx,wy,ww,wh);c.fillStyle="#fffaf0";
+  const cl=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.arc(x+r,y-r*.4,r*1.1,0,7);c.arc(x+r*2,y,r*.9,0,7);c.fill()};cl(wx+ww*.18,wy+wh*.42,ww*.09);
+  c.fillStyle="#ffd84a";c.beginPath();c.arc(wx+ww*.78,wy+wh*.28,ww*.1,0,7);c.fill();
+  c.strokeStyle=INK;c.lineWidth=5;c.strokeRect(wx,wy,ww,wh);c.beginPath();c.moveTo(wx+ww/2,wy);c.lineTo(wx+ww/2,wy+wh);c.moveTo(wx,wy+wh/2);c.lineTo(wx+ww,wy+wh/2);c.stroke()}
+ // yer
+ g=c.createLinearGradient(0,fl,0,H);g.addColorStop(0,"#e9b77a");g.addColorStop(1,"#c98d52");c.fillStyle=g;c.fillRect(0,fl,W,H-fl);
+ c.strokeStyle="rgba(120,70,30,.25)";c.lineWidth=2;for(let y=fl+24;y<H;y+=28){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ c.fillStyle="#16283a";c.fillRect(0,fl-4,W,5);
+ // halı
+ c.fillStyle="#ff8fa3";c.beginPath();c.ellipse(CX,FY,150*S,26*S,0,0,7);c.fill();c.strokeStyle="#e0647c";c.lineWidth=4;c.beginPath();c.ellipse(CX,FY,128*S,19*S,0,0,7);c.stroke();
+}
+
+/* ---------- ses ---------- */
+let AC=null,master,sfxBus,musBus,an,anBuf,noiseBuf;
+function audioInit(){
+ if(AC)return;const C=window.AudioContext||window.webkitAudioContext;AC=new C();
+ master=AC.createGain();master.gain.value=1;master.connect(AC.destination);
+ an=AC.createAnalyser();an.fftSize=1024;anBuf=new Float32Array(an.fftSize);an.connect(master);
+ sfxBus=AC.createGain();sfxBus.connect(an);
+ musBus=AC.createGain();musBus.gain.value=.8;musBus.connect(master);
+ noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+}
+function unlock(){if(!AC)return;if(AC.state!=="running")AC.resume().catch(()=>{});}
+["pointerdown","touchend","click","keydown"].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)unlock()});addEventListener("pageshow",unlock);
+const now=()=>AC?AC.currentTime:0;
+function gainEnv(t0,a,peak,d,bus){const g=AC.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+a+d);g.connect(bus||sfxBus);return g}
+function quack(t0,f,dur,vol){vol=vol||.5;
+ const g=gainEnv(t0,.015,vol,dur,sfxBus);
+ const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3800;lp.connect(g);
+ const f1=AC.createBiquadFilter();f1.type="bandpass";f1.frequency.value=1150;f1.Q.value=3.5;f1.connect(lp);
+ const f2=AC.createBiquadFilter();f2.type="bandpass";f2.frequency.value=2500;f2.Q.value=5;const g2=AC.createGain();g2.gain.value=.7;f2.connect(g2);g2.connect(lp);
+ for(const dt of[1,1.012]){const o=AC.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(f*1.18*dt,t0);o.frequency.exponentialRampToValueAtTime(f*.82*dt,t0+dur);o.connect(f1);o.connect(f2);o.start(t0);o.stop(t0+dur+.08)}
+}
+function noise(t0,dur,type,freq,q,vol,bus,fEnd){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,t0);if(fEnd)f.frequency.exponentialRampToValueAtTime(fEnd,t0+dur);f.Q.value=q;s.connect(f);f.connect(gainEnv(t0,Math.min(.05,dur*.3),vol,dur,bus));s.start(t0);s.stop(t0+dur+.1)}
+function tone(t0,f,f2,dur,type,vol,bus){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);o.connect(gainEnv(t0,.01,vol,dur,bus));o.start(t0);o.stop(t0+dur+.1)}
+const SFX={
+ quack(){const t=now()+.02;quack(t,430,.32,.55);return .5},
+ vakvak(){const t=now()+.02;quack(t,470,.2,.5);quack(t+.28,520,.26,.5);return .7},
+ giggle(base){const t=now()+.02;base=base||520;for(let i=0;i<6;i++)quack(t+i*.13,base*(1+.18*Math.sin(i*1.7)),.09,.38);return .95},
+ boing(){const t=now()+.02;tone(t,170,640,.28,"sine",.45,musBus);tone(t+.28,640,420,.25,"sine",.25,musBus);return .5},
+ flap(){const t=now()+.02;for(let i=0;i<7;i++)noise(t+i*.07,.05,"bandpass",900,1.2,.25,musBus);quack(t+.12,500,.18,.4);quack(t+.45,560,.22,.4);return .8},
+ sneeze(){const t=now()+.02;
+  noise(t,.45,"bandpass",700,1.3,.3,sfxBus,1100);tone(t,300,380,.45,"triangle",.12,sfxBus);
+  noise(t+.65,.5,"bandpass",800,1.3,.38,sfxBus,1400);tone(t+.65,330,430,.5,"triangle",.15,sfxBus);
+  quack(t+1.25,560,.08,.6);noise(t+1.3,.38,"highpass",2600,.7,.55,sfxBus);return 1.9},
+ grumble(){const t=now()+.02;for(let i=0;i<4;i++)quack(t+i*.42,200+i*12,.2,.5);noise(t+.3,1.4,"highpass",4500,.5,.12,musBus);return 1.9},
+ shy(){const t=now()+.02;tone(t,520,720,.28,"sine",.25,sfxBus);tone(t+.45,560,820,.3,"sine",.22,sfxBus);quack(t+1,640,.12,.25);return 1.3},
+ dance(){const t=now()+.05,b=.25,bass=[131,131,98,98,110,110,87,98],mel=[523,587,659,784,659,587,523,440,523,659,784,880,784,659,587,523];
+  for(let i=0;i<24;i++){const tt=t+i*b;tone(tt,120,48,.16,"sine",.55,musBus);if(i%2)noise(tt,.05,"highpass",6000,.7,.12,musBus);tone(tt,bass[i%8],0,.2,"square",.07,musBus)}
+  for(let i=0;i<48;i++){if(i%3===2)continue;tone(t+i*b/2,mel[i%16],0,.11,"triangle",.12,musBus)}
+  quack(t+8*b*2-.1,520,.18,.45);quack(t+24*b-.25,600,.22,.45);return 24*b+.1}
+};
+
+/* ---------- mikrofon ve taklit ---------- */
+let curSrc=null,stream=null,proc=null,micOn=false,micErr="",blockUntil=0,playing=false,micLv=0;
+let speaking=false,loudN=0,floor=.004,chunks=[],ring=[],silent=0,total=0;
+const RATE=1.5;
+async function micStart(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr="Bu tarayıcı mikrofonu desteklemiyor.";return false}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const src=AC.createMediaStreamSource(stream);const hp=AC.createBiquadFilter();hp.type="highpass";hp.frequency.value=90;
+  proc=AC.createScriptProcessor(2048,1,1);const mute=AC.createGain();mute.gain.value=0;
+  src.connect(hp);hp.connect(proc);proc.connect(mute);mute.connect(AC.destination);
+  proc.onaudioprocess=onMic;micOn=true;micErr="";return true;
+ }catch(e){micErr=(e&&e.name==="NotAllowedError")?"Mikrofon izni verilmedi.":"Mikrofon açılamadı.";return false}
+}
+function micReset(){speaking=false;loudN=0;chunks=[];ring=[];silent=0;total=0}
+function onMic(e){
+ const d=e.inputBuffer.getChannelData(0);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length);
+ micLv=micLv*.6+Math.min(1,rms*12)*.4;
+ const dur=d.length/AC.sampleRate;
+ if(!micOn||playing||now()<blockUntil||document.hidden){if(speaking||ring.length)micReset();return}
+ if(!speaking){floor=rms<floor?floor*.8+rms*.2:floor*.997+rms*.003;floor=clamp(floor,.0015,.08)}
+ const thrS=Math.max(.02,floor*3.2),thrK=Math.max(.012,floor*2);
+ const cp=new Float32Array(d);
+ if(!speaking){ring.push(cp);if(ring.length>8)ring.shift();
+  if(rms>thrS){if(++loudN>=2){speaking=true;chunks=ring.slice();ring=[];silent=0;total=chunks.length*dur;setState("lis")}}else loudN=0;return}
+ chunks.push(cp);total+=dur;silent=rms<thrK?silent+dur:0;
+ if(silent>.7||total>7)finishSpeech(dur);
+}
+function finishSpeech(dur){
+ const keep=Math.max(1,chunks.length-Math.floor(Math.max(0,silent-.18)/dur));const parts=chunks.slice(0,keep);
+ const voiced=total-silent;micReset();
+ if(voiced<.3){setState("idle");return}
+ let n=0;for(const p of parts)n+=p.length;const buf=AC.createBuffer(1,n,AC.sampleRate),o=buf.getChannelData(0);let k=0,pk=0;
+ for(const p of parts){o.set(p,k);k+=p.length}for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(o[i]));
+ const gn=Math.min(8,.92/Math.max(pk,1e-4));const fade=Math.min(n>>1,600);
+ for(let i=0;i<n;i++){let v=o[i]*gn;if(i<fade)v*=i/fade;else if(i>n-fade)v*=(n-i)/fade;o[i]=v}
+ const src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=RATE;src.connect(sfxBus);
+ playing=true;curSrc=src;setState("talk");src.onended=()=>{if(curSrc!==src)return;curSrc=null;playing=false;blockUntil=now()+.35;setState("idle")};
+ src.start(now()+.08);
+}
+
+/* ---------- durum ve yazılar ---------- */
+let mode="idle";
+const ST=$("status");
+function setState(m){mode=m;showStatus()}
+function showStatus(){
+ ST.className="";
+ if(micErr){ST.textContent=micErr+" Caner'e dokunarak oynayabilirsin.";ST.className="err";return}
+ if(!micOn){ST.textContent="Mikrofon kapalı. Açmak için 🎤 düğmesine dokun.";ST.className="err";return}
+ if(mode==="lis"){ST.textContent="👂 Dinliyorum…";ST.className="lis"}
+ else if(mode==="talk"){ST.textContent="🦆 Caner taklit ediyor!";ST.className="talk"}
+ else ST.textContent="Bir şey söyle, Caner taklit etsin!";
+}
+function micBtn(){$("micT").textContent=micErr?"🎤 Yok":micOn?"🎤 Açık":"🎤 Kapalı";$("mic").classList.toggle("off",!micOn)}
+$("mic").onclick=async()=>{unlock();
+ if(!stream){audioInit();await micStart()}else{micOn=!micOn;micReset();if(mode==="lis")mode="idle"}
+ micBtn();showStatus()};
+
+/* ---------- Caner'in hareketleri ---------- */
+let A=null;const parts=[];
+let tNow=0,blinkAt=2,blinkT=0,lookT=0,look={x:0,y:0},lookTo={x:0,y:0},mouth=0,jumpVel=0;
+function act(type){
+ if(!AC)return;unlock();
+ if(playing&&curSrc){try{curSrc.stop()}catch(e){}curSrc=null;playing=false}
+ micReset();if(mode!=="idle")setState("idle");
+ let len=1;
+ switch(type){
+  case"laugh":len=Math.max(1.3,SFX.giggle(520));break;
+  case"tickle":len=Math.max(1.6,SFX.giggle(640));break;
+  case"wave":len=Math.max(1.4,SFX.flap());break;
+  case"jump":len=1.1;SFX.boing();break;
+  case"quack":len=.75;SFX.vakvak();break;
+  case"dance":len=SFX.dance();break;
+  case"sneeze":len=2.3;SFX.sneeze();break;
+  case"angry":len=2.4;SFX.grumble();break;
+  case"shy":len=2.3;SFX.shy();break;
+ }
+ A={type,t:0,len};blockUntil=now()+len+.35;
+}
+document.querySelectorAll("#bar .btn").forEach(b=>b.addEventListener("click",()=>act(b.dataset.a)));
+addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();act("quack")}});
+cv.addEventListener("pointerdown",e=>{
+ if(!$("start").hidden)return;
+ const x=(e.clientX-CX)/S,y=(e.clientY-FY)/S;
+ if(Math.hypot(x,y+215)<82)act("laugh");
+ else if(Math.abs(x)>58&&Math.abs(x)<125&&y>-170&&y<-55)act("wave");
+ else if((x*x)/(84*84)+((y+95)*(y+95))/(76*76)<1)act("tickle");
+ else if(y>-50&&y<14&&Math.abs(x)<70)act("jump");
+});
+function spawn(type,x,y,n){for(let i=0;i<(n||1);i++)parts.push({type,x:x+rnd(-12,12),y:y+rnd(-8,8),vx:rnd(-60,60),vy:rnd(-140,-60),life:1,sz:rnd(.8,1.3),rot:rnd(-1,1)})}
+
+function frame(ts){
+ const dt=Math.min(.05,(ts/1000-tNow)||.016);tNow=ts/1000;
+ // ağız: analizöre göre
+ let amp=0;if(an){an.getFloatTimeDomainData(anBuf);let s=0;for(let i=0;i<anBuf.length;i+=2)s+=anBuf[i]*anBuf[i];amp=Math.sqrt(s/(anBuf.length/2))}
+ mouth+=(clamp(amp*6.5,0,1)-mouth)*.45;
+ // göz kırpma ve bakış
+ if(tNow>blinkAt){blinkT=.13;blinkAt=tNow+rnd(2.2,5)}blinkT=Math.max(0,blinkT-dt);
+ if(tNow>lookT){lookTo={x:rnd(-1,1),y:rnd(-.6,.6)};lookT=tNow+rnd(1.5,3.5)}
+ const st={mouth,blink:blinkT>0,lookX:0,lookY:0,wl:.25+Math.sin(tNow*2.2)*.05,wr:.25+Math.sin(tNow*2.2+1)*.05,tilt:Math.sin(tNow*1.3)*.04,rot:0,dx:0,jump:0,sx:1,sy:1+Math.sin(tNow*2.4)*.012,happy:false,red:0,blush:0,brow:"",ear:0,squint:0};
+ if(mode==="lis"&&!A){lookTo={x:0,y:.35};st.tilt=.16;st.wr=-1.9+Math.sin(tNow*3)*.08;st.ear=1}
+ if(mode==="talk"&&!A){lookTo={x:0,y:.2};st.jump=Math.abs(Math.sin(tNow*9))*6*mouth;st.tilt=Math.sin(tNow*5)*.07;st.wl=.3+mouth*.6;st.wr=.3+mouth*.6*Math.abs(Math.sin(tNow*6))}
+ look.x+=(lookTo.x-look.x)*.12;look.y+=(lookTo.y-look.y)*.12;st.lookX=look.x;st.lookY=look.y;
+ if(A){A.t+=dt;const t=A.t,p=t/A.len;
+  switch(A.type){
+   case"laugh":st.happy=true;st.rot=Math.sin(t*28)*.05;st.jump=Math.abs(Math.sin(t*14))*10;st.wl=st.wr=.6+Math.sin(t*20)*.3;if(Math.random()<.12)spawn("star",CX+rnd(-90,90)*S,FY-250*S);break;
+   case"tickle":st.happy=true;st.rot=Math.sin(t*24)*.15;st.sx=1+Math.sin(t*30)*.04;st.sy=1-Math.sin(t*30)*.04;st.wl=1+Math.sin(t*26)*.6;st.wr=1+Math.cos(t*26)*.6;if(Math.random()<.1)spawn("star",CX+rnd(-100,100)*S,FY-150*S);break;
+   case"wave":st.wr=-2.3+Math.sin(t*12)*.45;st.tilt=-.1;lookTo={x:0,y:.2};break;
+   case"jump":{const j=t<.15?0:t<.85?Math.sin((t-.15)/.7*Math.PI):0;st.jump=j*110;const sq=t<.15?(t/.15):t>.85&&t<1.05?1-(t-.85)/.2:0;st.sy*=1-sq*.12;st.sx*=1+sq*.1;st.wl=st.wr=j>0?1.6+Math.sin(t*30)*.4:.3;st.happy=j>.3;break}
+   case"quack":st.wl=st.wr=1.3-p;st.jump=Math.sin(p*Math.PI)*12;break;
+   case"dance":{const b=t/.25,bt=Math.sin(b*Math.PI);st.rot=Math.sin(b*Math.PI/2)*.16;st.jump=Math.abs(bt)*22;st.wl=Math.sin(b*Math.PI/2)>0?2:.3;st.wr=Math.sin(b*Math.PI/2)>0?.3:2;st.tilt=Math.sin(b*Math.PI/2)*.12;st.happy=(Math.floor(b/4)%2)===1;if(Math.random()<.08)spawn("note",CX+rnd(-130,130)*S,FY-rnd(150,280)*S);break}
+   case"sneeze":if(t<1.25){const k=t<.6?t/.6:t<.65?1:.6+(t-.65)/.6*.4;st.tilt=-.28*k;st.squint=k;st.jump=k*6;lookTo={x:0,y:-.8}}
+    else if(t<1.7){const k=(t-1.25)/.45;st.tilt=.25*(1-k);st.sy*=.88+k*.12;st.sx*=1.08-k*.08;st.dx=Math.sin(t*60)*4*(1-k);st.squint=1-k;if(!A.f){A.f=1;spawn("drop",CX+30*S,FY-190*S,10)}}
+    else st.happy=false;break;
+   case"angry":{const k=Math.min(1,t/.4)*(p>.85?(1-p)/.15:1);st.red=k;st.brow="angry";st.dx=Math.sin(t*50)*3*k;st.wl=st.wr=-.2;st.jump=Math.abs(Math.sin(t*7.5))*8*k;if(Math.random()<.18*k)spawn("steam",CX+rnd(-40,40)*S,FY-290*S);break}
+   case"shy":{const k=Math.min(1,t/.35)*(p>.85?(1-p)/.15:1);st.blush=k;st.brow="sad";st.tilt=.22*k;st.wl=st.wr=lerp(.25,-2.05,k);lookTo={x:.7,y:.7};if(Math.random()<.06)spawn("heart",CX+rnd(-60,60)*S,FY-260*S);break}
+  }
+  if(t>=A.len)A=null;
+ }
+ // çiz
+ const c=cx2;c.setTransform(DPR,0,0,DPR,0,0);
+ if(bg)c.drawImage(bg,0,0,W,H);
+ drawCaner(c,st);
+ for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life-=dt*(q.type==="drop"?1.6:.8);q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.type==="drop")q.vy+=500*dt;if(q.life<=0){parts.splice(i,1);continue}drawPart(c,q)}
+ // mikrofon göstergesi
+ $("mic").style.setProperty("--lv",micOn&&!playing?micLv.toFixed(2):0);
+ requestAnimationFrame(frame);
+}
+
+function drawPart(c,q){c.save();c.globalAlpha=clamp(q.life*1.5,0,1);c.translate(q.x,q.y);c.rotate(q.rot*(1-q.life));const z=S*q.sz;c.scale(z,z);c.strokeStyle=INK;c.lineWidth=3;
+ if(q.type==="star"){c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?6:14;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fillStyle="#ffc93c";c.fill();c.stroke()}
+ else if(q.type==="heart"){c.fillStyle="#ff5f8a";c.beginPath();c.moveTo(0,10);c.bezierCurveTo(-18,-4,-8,-18,0,-8);c.bezierCurveTo(8,-18,18,-4,0,10);c.fill();c.stroke()}
+ else if(q.type==="note"){c.fillStyle=INK;c.beginPath();c.ellipse(-4,8,7,5,-.4,0,7);c.fill();c.fillRect(1,-16,3.5,24);c.beginPath();c.moveTo(4,-16);c.quadraticCurveTo(14,-12,12,-2);c.stroke()}
+ else if(q.type==="steam"){c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.arc(0,0,12*(1.6-q.life),0,7);c.fill()}
+ else if(q.type==="drop"){c.fillStyle="#8fd3ff";c.beginPath();c.arc(0,0,5,0,7);c.fill()}
+ c.restore()}
+
+function drawCaner(c,st){
+ const jy=st.jump*S;
+ // gölge
+ c.fillStyle="rgba(22,40,58,.22)";const sh=1-clamp(st.jump/150,0,.5);c.beginPath();c.ellipse(CX,FY,70*S*sh,12*S*sh,0,0,7);c.fill();
+ c.save();c.translate(CX+st.dx*S,FY-jy);c.scale(S,S);
+ c.scale(st.sx,st.sy);
+ c.translate(0,-100);c.rotate(st.rot);c.translate(0,100);
+ c.lineJoin="round";c.lineCap="round";c.strokeStyle=INK;
+ const body=st.red?mix(Y,"#ff5a3c",st.red*.85):Y,wing=st.red?mix(YD,"#d8402a",st.red*.85):YD;
+ // bacaklar ve ayaklar
+ for(const s of[-1,1]){c.strokeStyle=OR;c.lineWidth=9;c.beginPath();c.moveTo(s*24,-40);c.lineTo(s*30,-10);c.stroke();
+  c.strokeStyle=INK;c.lineWidth=5;c.fillStyle=OR;c.beginPath();c.ellipse(s*36,-7,28,11,s*.12,0,7);c.fill();c.stroke()}
+ // kanatlar (arka)
+ const wingD=(s,a)=>{c.save();c.translate(s*66,-128);c.rotate(-s*a);c.fillStyle=wing;c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*44,26,s*22,82);c.quadraticCurveTo(s*-6,64,0,0);c.closePath();c.fill();c.stroke();c.restore()};
+ // gövde
+ c.fillStyle=body;c.lineWidth=6;c.beginPath();c.ellipse(0,-95,80,72,0,0,7);c.fill();c.stroke();
+ c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.ellipse(0,-80,48,40,0,0,7);c.fill();
+ wingD(-1,st.wl);wingD(1,st.wr);
+ // baş
+ c.save();c.translate(0,-200);c.rotate(st.tilt);c.translate(0,200);
+ c.fillStyle=body;c.lineWidth=6;c.beginPath();c.arc(0,-212,72,0,7);c.fill();c.stroke();
+ c.fillStyle="rgba(255,255,255,.3)";c.beginPath();c.ellipse(-26,-246,20,12,-.5,0,7);c.fill();
+ // perçem
+ c.lineWidth=6;c.beginPath();c.moveTo(-6,-282);c.quadraticCurveTo(-20,-310,-2,-314);c.moveTo(6,-282);c.quadraticCurveTo(14,-306,30,-300);c.stroke();
+ // gözler
+ for(const s of[-1,1]){const ex=s*27,ey=-226;
+  if(st.happy){c.lineWidth=6;c.beginPath();c.arc(ex,ey+8,14,Math.PI*1.15,Math.PI*1.85);c.stroke()}
+  else if(st.blink||st.squint>.85){c.lineWidth=6;c.beginPath();c.moveTo(ex-13,ey);c.lineTo(ex+13,ey);c.stroke()}
+  else{const ry=20*(1-st.squint*.7);c.fillStyle="#fff";c.lineWidth=4;c.beginPath();c.ellipse(ex,ey,16,ry,0,0,7);c.fill();c.stroke();
+   c.fillStyle=INK;c.beginPath();c.arc(ex+st.lookX*6,ey+st.lookY*7*(1-st.squint),9.5*(1-st.squint*.4),0,7);c.fill();
+   c.fillStyle="#fff";c.beginPath();c.arc(ex+st.lookX*6+3.5,ey+st.lookY*7-4,3.4,0,7);c.fill()}
+  if(st.brow){c.lineWidth=6;c.beginPath();if(st.brow==="angry"){c.moveTo(ex+s*17,ey-31);c.lineTo(ex-s*13,ey-21)}else{c.moveTo(ex+s*15,ey-26);c.lineTo(ex-s*12,ey-33)}c.stroke()}
+ }
+ // yanaklar
+ c.fillStyle="rgba(240,96,79,"+(.32+st.blush*.5)+")";for(const s of[-1,1]){c.beginPath();c.ellipse(s*50,-190,12+st.blush*4,9+st.blush*3,0,0,7);c.fill()}
+ // gaga (düz turuncu oval)
+ const o=clamp(st.mouth,0,1),by=-190;c.lineWidth=5;
+ if(o<.06){c.fillStyle=OR;c.beginPath();c.ellipse(0,by,31,14,0,0,7);c.fill();c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(-23,by+1);c.lineTo(23,by+1);c.stroke()}
+ else{c.fillStyle="#6b1f14";c.beginPath();c.ellipse(0,by+3+o*9,24,5+o*15,0,0,7);c.fill();
+  c.fillStyle="#ff7a8a";c.beginPath();c.ellipse(0,by+9+o*17,13,3+o*5,0,0,7);c.fill();
+  c.fillStyle=OR;c.beginPath();c.ellipse(0,by+4+o*21,28,11,0,0,Math.PI);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.ellipse(0,by+2-o*4,31,13,0,Math.PI,Math.PI*2);c.closePath();c.fill();c.stroke()}
+ c.fillStyle=INK;c.beginPath();c.arc(-8,by-6-o*4,2.2,0,7);c.arc(8,by-6-o*4,2.2,0,7);c.fill();
+ c.restore();
+ // dinleme dalgaları
+ if(st.ear){c.strokeStyle="rgba(22,40,58,.6)";c.lineWidth=5;for(let k=0;k<3;k++){const ph=(tNow*1.6+k/3)%1;c.globalAlpha=1-ph;c.beginPath();c.arc(96,-226,14+ph*46,-.7,.7);c.stroke()}c.globalAlpha=1}
+ c.restore();c.lineCap="butt";c.lineJoin="miter";
+}
+
+/* ---------- başlat ---------- */
+$("go").onclick=async()=>{
+ audioInit();unlock();
+ $("start").hidden=true;$("status").hidden=false;$("bar").hidden=false;layout();
+ const ok=await micStart();micBtn();showStatus();
+ setTimeout(()=>act("wave"),250);
+};
+addEventListener("resize",layout);
+layout();requestAnimationFrame(frame);
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
+</body></html>
