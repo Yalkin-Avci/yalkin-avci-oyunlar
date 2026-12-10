@@ -220,7 +220,8 @@ cv.addEventListener("pointerdown",e=>{
 });
 function spawn(type,x,y,n){for(let i=0;i<(n||1);i++)parts.push({type,x:x+rnd(-12,12),y:y+rnd(-8,8),vx:rnd(-60,60),vy:rnd(-140,-60),life:1,sz:rnd(.8,1.3),rot:rnd(-1,1)})}
 
-function frame(ts){
+function frame(ts){try{step(ts)}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function step(ts){
  const dt=Math.min(.05,(ts/1000-tNow)||.016);tNow=ts/1000;
  // ağız: analizöre göre
  let amp=0;if(an){an.getFloatTimeDomainData(anBuf);let s=0;for(let i=0;i<anBuf.length;i+=2)s+=anBuf[i]*anBuf[i];amp=Math.sqrt(s/(anBuf.length/2))}
@@ -255,7 +256,6 @@ function frame(ts){
  for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life-=dt*(q.type==="drop"?1.6:.8);q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.type==="drop")q.vy+=500*dt;if(q.life<=0){parts.splice(i,1);continue}drawPart(c,q)}
  // mikrofon göstergesi
  $("mic").style.setProperty("--lv",micOn&&!playing?micLv.toFixed(2):0);
- requestAnimationFrame(frame);
 }
 
 function drawPart(c,q){c.save();c.globalAlpha=clamp(q.life*1.5,0,1);c.translate(q.x,q.y);c.rotate(q.rot*(1-q.life));const z=S*q.sz;c.scale(z,z);c.strokeStyle=INK;c.lineWidth=3;
@@ -266,53 +266,48 @@ function drawPart(c,q){c.save();c.globalAlpha=clamp(q.life*1.5,0,1);c.translate(
  else if(q.type==="drop"){c.fillStyle="#8fd3ff";c.beginPath();c.arc(0,0,5,0,7);c.fill()}
  c.restore()}
 
+function rg(c,x,y,r,stops){const g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach(([o,col])=>g.addColorStop(o,col));return g}
 function drawCaner(c,st){
  const jy=st.jump*S;
- // gölge
- c.fillStyle="rgba(22,40,58,.22)";const sh=1-clamp(st.jump/150,0,.5);c.beginPath();c.ellipse(CX,FY,70*S*sh,12*S*sh,0,0,7);c.fill();
+ c.fillStyle="rgba(22,40,58,.2)";const sh=1-clamp(st.jump/150,0,.5);c.beginPath();c.ellipse(CX,FY,78*S*sh,13*S*sh,0,0,7);c.fill();
  c.save();c.translate(CX+st.dx*S,FY-jy);c.scale(S,S);
  c.scale(st.sx,st.sy);
  c.translate(0,-100);c.rotate(st.rot);c.translate(0,100);
- c.lineJoin="round";c.lineCap="round";c.strokeStyle=INK;
- const body=st.red?mix(Y,"#ff5a3c",st.red*.85):Y,wing=st.red?mix(YD,"#d8402a",st.red*.85):YD;
- // bacaklar ve ayaklar
- for(const s of[-1,1]){c.strokeStyle=OR;c.lineWidth=9;c.beginPath();c.moveTo(s*24,-40);c.lineTo(s*30,-10);c.stroke();
-  c.strokeStyle=INK;c.lineWidth=5;c.fillStyle=OR;c.beginPath();c.ellipse(s*36,-7,28,11,s*.12,0,7);c.fill();c.stroke()}
- // kanatlar (arka)
- const wingD=(s,a)=>{c.save();c.translate(s*66,-128);c.rotate(-s*a);c.fillStyle=wing;c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*44,26,s*22,82);c.quadraticCurveTo(s*-6,64,0,0);c.closePath();c.fill();c.stroke();c.restore()};
- // gövde
- c.fillStyle=body;c.lineWidth=6;c.beginPath();c.ellipse(0,-95,80,72,0,0,7);c.fill();c.stroke();
- c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.ellipse(0,-80,48,40,0,0,7);c.fill();
+ const R=st.red||0,M=(a,b)=>R?mix(a,b,R*.85):a;
+ const yHi=M("#fff2a6","#ffb3a0"),yMid=M("#ffd93d","#ff6a45"),yEdge=M("#f2ad1f","#d83a22");
+ // ayaklar
+ for(const s of[-1,1]){c.fillStyle=rg(c,s*26,-14,40,[[0,"#ffab4a"],[1,"#ea7a1c"]]);c.beginPath();c.ellipse(s*32,-8,31,12.5,s*.08,0,7);c.fill()}
+ const wingD=(s,a)=>{c.save();c.translate(s*62,-142);c.rotate(-s*(a-.25));
+  c.fillStyle=rg(c,s*8,20,60,[[0,M("#ffd24a","#ff7b55")],[1,M("#f0a91f","#d4452a")]]);c.beginPath();c.ellipse(s*14,34,21,40,-s*.22,0,7);c.fill();c.restore()};
+ // gövde + baş (tek parça, çizgisiz)
+ const body=rg(c,-28,-185,230,[[0,yHi],[.45,yMid],[1,yEdge]]);
+ c.fillStyle=body;c.beginPath();c.ellipse(0,-98,82,80,0,0,7);c.fill();
  wingD(-1,st.wl);wingD(1,st.wr);
- // baş
+ c.fillStyle=rg(c,0,-92,58,[[0,M("#fff8cf","#ffd0c4")],[.7,M("#ffeb8f","#ffa48c")],[1,"rgba(255,229,120,0)"]]);c.beginPath();c.ellipse(0,-86,54,54,0,0,7);c.fill();
  c.save();c.translate(0,-200);c.rotate(st.tilt);c.translate(0,200);
- c.fillStyle=body;c.lineWidth=6;c.beginPath();c.arc(0,-212,72,0,7);c.fill();c.stroke();
- c.fillStyle="rgba(255,255,255,.3)";c.beginPath();c.ellipse(-26,-246,20,12,-.5,0,7);c.fill();
- // perçem
- c.lineWidth=6;c.beginPath();c.moveTo(-6,-282);c.quadraticCurveTo(-20,-310,-2,-314);c.moveTo(6,-282);c.quadraticCurveTo(14,-306,30,-300);c.stroke();
+ c.fillStyle=body;c.beginPath();c.arc(0,-205,68,0,7);c.fill();
+ c.fillStyle="rgba(255,255,255,.28)";c.beginPath();c.ellipse(-24,-240,20,11,-.5,0,7);c.fill();
  // gözler
- for(const s of[-1,1]){const ex=s*27,ey=-226;
-  if(st.happy){c.lineWidth=6;c.beginPath();c.arc(ex,ey+8,14,Math.PI*1.15,Math.PI*1.85);c.stroke()}
-  else if(st.blink||st.squint>.85){c.lineWidth=6;c.beginPath();c.moveTo(ex-13,ey);c.lineTo(ex+13,ey);c.stroke()}
-  else{const ry=20*(1-st.squint*.7);c.fillStyle="#fff";c.lineWidth=4;c.beginPath();c.ellipse(ex,ey,16,ry,0,0,7);c.fill();c.stroke();
-   c.fillStyle=INK;c.beginPath();c.arc(ex+st.lookX*6,ey+st.lookY*7*(1-st.squint),9.5*(1-st.squint*.4),0,7);c.fill();
-   c.fillStyle="#fff";c.beginPath();c.arc(ex+st.lookX*6+3.5,ey+st.lookY*7-4,3.4,0,7);c.fill()}
-  if(st.brow){c.lineWidth=6;c.beginPath();if(st.brow==="angry"){c.moveTo(ex+s*17,ey-31);c.lineTo(ex-s*13,ey-21)}else{c.moveTo(ex+s*15,ey-26);c.lineTo(ex-s*12,ey-33)}c.stroke()}
+ c.strokeStyle="#1d1d22";c.lineCap="round";
+ for(const s of[-1,1]){const ex=s*25+st.lookX*4,ey=-218+st.lookY*4;
+  if(st.happy){c.lineWidth=6;c.beginPath();c.arc(ex,ey+6,10,Math.PI*1.15,Math.PI*1.85);c.stroke()}
+  else if(st.blink||st.squint>.85){c.lineWidth=5.5;c.beginPath();c.moveTo(ex-9,ey);c.lineTo(ex+9,ey);c.stroke()}
+  else{c.fillStyle="#1d1d22";c.beginPath();c.ellipse(ex,ey,8.5,11*(1-st.squint*.7),0,0,7);c.fill();
+   c.fillStyle="#fff";c.beginPath();c.arc(ex+2.6,ey-4*(1-st.squint*.6),3.1,0,7);c.fill()}
+  if(st.brow){c.lineWidth=6;c.beginPath();if(st.brow==="angry"){c.moveTo(ex+s*13,ey-22);c.lineTo(ex-s*10,ey-14)}else{c.moveTo(ex+s*12,ey-17);c.lineTo(ex-s*10,ey-24)}c.stroke()}
  }
  // yanaklar
- c.fillStyle="rgba(240,96,79,"+(.32+st.blush*.5)+")";for(const s of[-1,1]){c.beginPath();c.ellipse(s*50,-190,12+st.blush*4,9+st.blush*3,0,0,7);c.fill()}
- // gaga (düz turuncu oval)
- const o=clamp(st.mouth,0,1),by=-190;c.lineWidth=5;
- if(o<.06){c.fillStyle=OR;c.beginPath();c.ellipse(0,by,31,14,0,0,7);c.fill();c.stroke();c.lineWidth=3;c.beginPath();c.moveTo(-23,by+1);c.lineTo(23,by+1);c.stroke()}
- else{c.fillStyle="#6b1f14";c.beginPath();c.ellipse(0,by+3+o*9,24,5+o*15,0,0,7);c.fill();
-  c.fillStyle="#ff7a8a";c.beginPath();c.ellipse(0,by+9+o*17,13,3+o*5,0,0,7);c.fill();
-  c.fillStyle=OR;c.beginPath();c.ellipse(0,by+4+o*21,28,11,0,0,Math.PI);c.closePath();c.fill();c.stroke();
-  c.beginPath();c.ellipse(0,by+2-o*4,31,13,0,Math.PI,Math.PI*2);c.closePath();c.fill();c.stroke()}
- c.fillStyle=INK;c.beginPath();c.arc(-8,by-6-o*4,2.2,0,7);c.arc(8,by-6-o*4,2.2,0,7);c.fill();
+ for(const s of[-1,1]){const r=17+st.blush*5;c.fillStyle=rg(c,s*45,-188,r,[[0,"rgba(255,110,110,"+(.55+st.blush*.4)+")"],[1,"rgba(255,110,110,0)"]]);c.beginPath();c.arc(s*45,-188,r,0,7);c.fill()}
+ // gaga (geniş turuncu oval)
+ const o=clamp(st.mouth,0,1),by=-186,bk=y=>rg(c,-6,y-6,34,[[0,"#ffb24d"],[1,"#ec7d1c"]]);
+ if(o<.06){c.fillStyle=bk(by);c.beginPath();c.ellipse(0,by,28,13,0,0,7);c.fill();c.strokeStyle="rgba(170,70,10,.45)";c.lineWidth=2.5;c.beginPath();c.moveTo(-20,by+2);c.quadraticCurveTo(0,by+5,20,by+2);c.stroke()}
+ else{c.fillStyle="#5c1d14";c.beginPath();c.ellipse(0,by+3+o*9,22,5+o*14,0,0,7);c.fill();
+  c.fillStyle="#ff7f8e";c.beginPath();c.ellipse(0,by+9+o*16,12,3+o*5,0,0,7);c.fill();
+  c.fillStyle="#e2711a";c.beginPath();c.ellipse(0,by+4+o*20,26,10,0,0,Math.PI);c.closePath();c.fill();
+  c.fillStyle=bk(by);c.beginPath();c.ellipse(0,by+2-o*4,28,12,0,Math.PI,Math.PI*2);c.closePath();c.fill()}
  c.restore();
- // dinleme dalgaları
- if(st.ear){c.strokeStyle="rgba(22,40,58,.6)";c.lineWidth=5;for(let k=0;k<3;k++){const ph=(tNow*1.6+k/3)%1;c.globalAlpha=1-ph;c.beginPath();c.arc(96,-226,14+ph*46,-.7,.7);c.stroke()}c.globalAlpha=1}
- c.restore();c.lineCap="butt";c.lineJoin="miter";
+ if(st.ear){c.strokeStyle="rgba(22,40,58,.55)";c.lineWidth=5;c.lineCap="round";for(let k=0;k<3;k++){const ph=(tNow*1.6+k/3)%1;c.globalAlpha=1-ph;c.beginPath();c.arc(96,-222,14+ph*46,-.7,.7);c.stroke()}c.globalAlpha=1}
+ c.restore();c.lineCap="butt";
 }
 
 /* ---------- başlat ---------- */
