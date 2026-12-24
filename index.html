@@ -1,43 +1,99 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yalkın Öğretmenin Oyunları</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b6a9c">
+<meta name="description" content="2. sınıflar için Matematik, Türkçe ve Hayat Bilgisi oyunları">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f8fd6">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Yalkın Öğretmen">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="yazi/yazi.css">
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{background:#1b6a9c radial-gradient(ellipse at 20% 0%,#2a88bf,transparent 60%);color:#fffaf0;font:700 18px "Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px,env(safe-area-inset-top)) 16px 24px;min-height:100vh;text-align:center}
-h1{font-size:clamp(32px,6vw,52px);margin:0;text-shadow:0 3px 0 rgba(0,0,0,.2)}
-p{margin:0;color:#dff4ff;max-width:40ch}
-.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;width:min(760px,100%)}.grid a{flex:1 1 240px;max-width:360px}
-a{display:block;text-decoration:none;color:#16283a;background:#fffaf0;border:4px solid #16283a;border-radius:28px;padding:22px 18px;box-shadow:0 8px 0 #16283a;transition:transform .12s}
-a:hover,a:focus-visible{transform:translateY(-3px);outline:4px solid #ffc93c;outline-offset:4px}
-a b{display:block;font-size:30px;line-height:1.1}a span{color:#5b6b7a;font-size:16px}
-a.t{background:#ffc93c}
-.ic{font-size:44px;line-height:1;display:block;margin-bottom:6px}
-small{color:#dff4ff;font-weight:600;max-width:52ch;line-height:1.5}
-#share{font:inherit;font-size:20px;color:#16283a;background:#ffc93c;border:4px solid #16283a;border-radius:999px;padding:12px 26px;box-shadow:0 6px 0 #16283a;cursor:pointer}#share:active{transform:translateY(4px);box-shadow:0 2px 0 #16283a}
+:root{--ink:#16283a;--paper:#fffaf0;--sun:#ffc93c;--d:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--b:"Nunito","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0f5f97}
+body{margin:0;min-height:100vh;color:var(--paper);font:800 18px/1.4 var(--b);overflow-x:hidden;background:linear-gradient(#3fb4f4 0,#8fdcff 260px,#1f93d2 262px,#0f5f97 900px)}
+.gok{position:absolute;inset:0 0 auto;height:262px;overflow:hidden;z-index:0;pointer-events:none}
+.gunes{position:absolute;right:9%;top:28px;width:92px;height:92px;border-radius:50%;background:#ffe066;box-shadow:0 0 0 20px rgba(255,240,150,.35),0 0 90px 40px rgba(255,240,170,.45)}
+.bulut{position:absolute;width:150px;height:44px;background:#fff;border-radius:60px;opacity:.95;animation:kay 70s linear infinite}.bulut:before,.bulut:after{content:"";position:absolute;background:inherit;border-radius:50%}.bulut:before{width:70px;height:70px;left:24px;top:-34px}.bulut:after{width:52px;height:52px;right:24px;top:-22px}
+.b2{transform:scale(.62);top:120px!important;animation-duration:95s!important;animation-delay:-50s!important;opacity:.8}
+@keyframes kay{from{left:-190px}to{left:110%}}
+.dalga{position:absolute;left:0;right:0;top:238px;height:28px;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 28'%3E%3Cpath d='M0 14q30-22 60 0t60 0v14H0z' fill='%231f93d2'/%3E%3C/svg%3E") repeat-x;background-size:120px 28px;animation:dal 7s linear infinite}
+@keyframes dal{to{background-position-x:120px}}
+main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:max(26px,calc(env(safe-area-inset-top) + 12px)) max(18px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:20px}
+header{text-align:center}
+h1{font:800 clamp(38px,6.4vw,78px)/.98 var(--d);margin:0;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--sun)}
+header p{display:inline-block;margin:10px 0 0;background:var(--ink);color:var(--paper);border-radius:99px;padding:5px 20px;font-size:clamp(16px,1.8vw,22px)}
+.grid{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.k{grid-column:span 2;position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--paper);border:4px solid var(--ink);border-radius:28px;overflow:hidden;box-shadow:0 8px 0 var(--ink);transition:transform .16s,box-shadow .16s;animation:gel .5s cubic-bezier(.2,1.3,.4,1) backwards}
+.k.g{grid-column:span 3}
+.k:nth-child(2){animation-delay:.06s}.k:nth-child(3){animation-delay:.12s}.k:nth-child(4){animation-delay:.18s}.k:nth-child(5){animation-delay:.24s}
+@keyframes gel{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.k:hover,.k:focus-visible{transform:translateY(-6px);box-shadow:0 14px 0 var(--ink);outline:0}.k:focus-visible{outline:6px solid var(--sun);outline-offset:4px}.k:active{transform:translateY(5px);box-shadow:0 3px 0 var(--ink)}
+.r{display:block;position:relative;aspect-ratio:16/9;background:#8fdcff center/cover;border-bottom:4px solid var(--ink);overflow:hidden}
+.r img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.k:hover .r img{transform:scale(1.06)}
+.r u{position:absolute;right:12px;bottom:12px;text-decoration:none;font:800 clamp(16px,1.4vw,21px) var(--d);background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:3px 16px;box-shadow:0 4px 0 var(--ink)}
+.t{display:flex;flex-direction:column;gap:2px;padding:12px 18px 16px;flex:1}
+.t b{font:800 clamp(23px,2.1vw,31px)/1.06 var(--d)}.t span{color:#52626f;font-size:clamp(15px,1.25vw,18px);line-height:1.3}
+.t i{font-style:normal;align-self:flex-start;margin-top:auto;font-size:15px;font-weight:900;background:#dff4e4;color:#1d6b3c;border-radius:99px;padding:2px 12px;transform:translateY(6px)}
+.t i:empty{display:none}
+.alt{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.d{font:800 clamp(18px,1.7vw,24px)/1.2 var(--d);color:var(--ink);background:var(--sun);border:4px solid var(--ink);border-radius:99px;padding:9px 26px;box-shadow:0 6px 0 var(--ink);cursor:pointer}.d.b{background:var(--paper)}.d:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}.d:focus-visible{outline:5px solid #fff;outline-offset:3px}
+small{max-width:70ch;text-align:center;color:#d9f1ff;font-size:16px;font-weight:700}
+dialog{border:4px solid var(--ink);border-radius:28px;background:var(--paper);color:var(--ink);width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 30px);padding:0;box-shadow:0 10px 0 var(--ink)}dialog::backdrop{background:rgba(9,30,50,.65)}
+.kh{position:sticky;top:0;background:var(--paper);display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:3px solid #eadfc8;z-index:2}.kh h2{font:800 clamp(24px,3vw,36px)/1 var(--d);margin:0;flex:1}
+.kc{padding:16px 20px 22px}.kc h3{font:800 24px/1.1 var(--d);margin:22px 0 8px}.kc h3:first-child{margin-top:0}.kc p{margin:0 0 8px;color:#52626f;font-weight:700}
+.oz{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}.oz div{background:#eef8ff;border-radius:18px;padding:10px 14px}.oz b{display:block;font:800 32px/1.05 var(--d)}.oz span{font-size:14.5px;color:#52626f}
+.ko{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) auto;gap:4px 14px;align-items:center;padding:8px 0;border-top:2px dashed #eadfc8}.ko b{line-height:1.2}.ko small{display:block;text-align:left;color:#6b7985;font-size:13.5px}
+.cu{height:14px;border-radius:9px;background:#efe5d0;overflow:hidden}.cu i{display:block;height:100%;border-radius:9px}.du{font-size:14px;font-weight:900;border-radius:99px;padding:2px 12px;white-space:nowrap}
+.y0{background:#fde0dc;color:#9c2c22}.y1{background:#fff0c4;color:#7a5400}.y2{background:#d9f3e2;color:#1d6b3c}.y3{background:#e9edf1;color:#52626f}
+.so{padding:9px 0;border-top:2px dashed #eadfc8;white-space:pre-line;line-height:1.35}.so b{color:#1d8a4c}
+.kc .alt{margin-top:18px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr);gap:15px}.k,.k.g{grid-column:span 1}.k:first-child{grid-column:span 2}}
+@media (max-width:560px){body{font-size:16px}.grid{gap:13px}.k{border-radius:22px;border-width:3px;box-shadow:0 6px 0 var(--ink)}.r{border-bottom-width:3px}.k:not(:first-child) .r{aspect-ratio:4/3}.t{padding:9px 12px 13px}.k:not(:first-child) .t b{font-size:19px}.k:not(:first-child) .t span{font-size:13.5px}.k:not(:first-child) .r u{display:none}.t i{font-size:12.5px;padding:1px 9px}h1{-webkit-text-stroke-width:8px}.ko{grid-template-columns:1fr auto}.ko .cu{grid-column:1/3;grid-row:2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body>*:not(dialog){display:none}body,html{background:#fff}dialog{position:static;border:0;box-shadow:none;max-height:none;width:100%}.kh .d,.kc .alt{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<h1>Yalkın Öğretmenin Oyunları</h1>
-<p>Bir oyun seç ve yelken aç!</p>
-<div class="grid">
-<a href="bilgi/" id="g1"><span class="ic">🏝️</span><b>Bilgi Adaları (2. Sınıf)</b><span>Matematik, Türkçe, Hayat Bilgisi</span></a>
-<a href="dunya/" id="g2" class="t"><span class="ic">🦆</span><b>Caner'in Bilgi Dünyası (2. Sınıf)</b><span>3 boyutlu macera · 50 bölüm</span></a>
-<a href="yilan/" id="g3"><span class="ic">🐍🎲</span><b>Yılan ve Merdiven (2. Sınıf)</b><span>Soruyu bil, zarı at · 7 kitap</span></a>
-<a href="caner/" id="g4" class="t"><span class="ic">🦆🎤</span><b>Konuşan Caner (2. Sınıf)</b><span>Sen konuş, Caner taklit etsin · dikey daha iyi</span></a>
-<a href="macera/" id="g5"><span class="ic">🦆🏰</span><b>Caner: Akıcı Macera (2. Sınıf)</b><span>3 boyutlu Bilgi Adaları macerası · yatay daha iyi</span></a>
-</div>
-<button id="share" type="button">🔗 Bağlantıyı paylaş</button>
-<small>Telefonda ekran düğmeleriyle, bilgisayarda ok tuşları / WASD, Boşluk ve X ile, oyun koluyla da oynanır. Ana ekrana eklersen uygulama gibi açılır, internet olmadan da çalışır.</small>
+<div class="gok" aria-hidden="true"><div class="gunes"></div><div class="bulut" style="top:64px;animation-delay:-18s"></div><div class="bulut b2" style="top:120px"></div></div><div class="dalga" aria-hidden="true"></div>
+<main>
+<header><h1>Yalkın Öğretmenin <em>Oyunları</em></h1><p>Bir oyun seç, yelken aç!</p></header>
+<nav class="grid" id="grid">
+<a class="k g" href="bilgi/"><span class="r"><img src="resim/bilgi.webp" alt="" width="800" height="450"><u>Oyna ▶</u></span><span class="t"><b>Bilgi Adaları (2. Sınıf)</b><span>Koş, zıpla, süzül! Matematik, Türkçe, Hayat Bilgisi</span><i id="i-bilgi"></i></span></a>
+<a class="k g" href="macera/"><span class="r"><img src="resim/macera.webp" alt="" width="800" height="450"><u>Oyna ▶</u></span><span class="t"><b>Caner: Akıcı Macera (2. Sınıf)</b><span>12 adalık açık dünya, dönüşümler, 196 bilmece</span><i id="i-macera"></i></span></a>
+<a class="k" href="dunya/"><span class="r"><img src="resim/dunya.webp" alt="" width="800" height="450"><u>Oyna ▶</u></span><span class="t"><b>Caner'in Bilgi Dünyası (2. Sınıf)</b><span>3 boyutlu parkur · 50 bölüm</span><i id="i-dunya"></i></span></a>
+<a class="k" href="yilan/"><span class="r"><img src="resim/yilan.webp" alt="" width="800" height="450"><u>Oyna ▶</u></span><span class="t"><b>Yılan ve Merdiven (2. Sınıf)</b><span>1–4 oyuncu ya da bilgisayara karşı · 7 kitap</span></span></a>
+<a class="k" href="caner/"><span class="r"><img src="resim/caner.webp" alt="" width="800" height="450"><u>Oyna ▶</u></span><span class="t"><b>Konuşan Caner (2. Sınıf)</b><span>Sen konuş, Caner taklit etsin</span></span></a>
+</nav>
+<div class="alt"><button class="d" id="karneB" type="button">📊 Öğretmen Karnesi</button><button class="d b" id="share" type="button">🔗 Bağlantıyı paylaş</button></div>
+<small>Telefon, tablet, akıllı tahta ve bilgisayarda çalışır. Dokunarak, klavyeyle ya da oyun koluyla oynanır. Ana ekrana eklersen uygulama gibi açılır, bir kez açtıktan sonra internetsiz de çalışır.</small>
+</main>
+<dialog id="karne" aria-labelledby="kb"><div class="kh"><h2 id="kb">📊 Öğretmen Karnesi</h2><button class="d b" id="kk" type="button" aria-label="Kapat">✕</button></div><div class="kc" id="kc"></div></dialog>
 <script>
+"use strict";
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-const URL0="https://yalkin-avci.github.io/yalkin-avci-oyunlar/";
-document.getElementById("share").onclick=async e=>{const b=e.currentTarget;
- try{if(navigator.share){await navigator.share({title:"Yalkın Öğretmenin Oyunları",text:"Bilgi Adaları, Caner'in Bilgi Dünyası, Yılan ve Merdiven, Konuşan Caner ve Akıcı Macera oyunlarını oyna!",url:URL0});return}}catch(err){if(err&&err.name==="AbortError")return}
- try{await navigator.clipboard.writeText(URL0);b.textContent="✔ Bağlantı kopyalandı"}catch(err){prompt("Bağlantıyı kopyala:",URL0)}setTimeout(()=>b.textContent="🔗 Bağlantıyı paylaş",2500)};
-let f=0,prev={};const L=[...document.querySelectorAll(".grid a")];
-(function gp(){try{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(g){const b=i=>g.buttons[i]&&g.buttons[i].pressed,ax=g.axes[0]||0,n={l:b(14)||ax<-.5,r:b(15)||ax>.5,a:b(0)};
-if(n.l&&!prev.l){f=Math.max(0,f-1);L[f].focus()}if(n.r&&!prev.r){f=Math.min(L.length-1,f+1);L[f].focus()}if(n.a&&!prev.a){(document.activeElement.tagName==="A"?document.activeElement:L[0]).click()}prev=n}}catch(e){}requestAnimationFrame(gp)})();
-</script>
-</body></html>
+const $=i=>document.getElementById(i),oku=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},URL0="https://yalkin-avci.github.io/yalkin-avci-oyunlar/";
+/* kartlardaki ilerleme */
+(()=>{const n=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0),b=oku("ma2-stars"),d=oku("caner3d-v1"),m=oku("caner-bilgi-1");
+ if(b&&n(b))$("i-bilgi").textContent="⭐ "+n(b)+" yıldız";if(d&&d.stars&&n(d.stars))$("i-dunya").textContent="⭐ "+n(d.stars)+" / 150";if(m&&m.answers&&m.answers.length)$("i-macera").textContent="📖 "+m.answers.length+" / 196"})();
+$("share").onclick=async e=>{const b=e.currentTarget;
+ try{if(navigator.share){await navigator.share({title:"Yalkın Öğretmenin Oyunları",text:"Bilgi Adaları, Akıcı Macera, Caner'in Bilgi Dünyası, Yılan ve Merdiven ve Konuşan Caner oyunlarını oyna!",url:URL0});return}}catch(err){if(err&&err.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(URL0);b.textContent="✔ Bağlantı kopyalandı"}catch(err){b.textContent=URL0}setTimeout(()=>b.textContent="🔗 Bağlantıyı paylaş",3500)};
+/* karne */
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function karne(){const K=$("kc");K.replaceChildren();const R=oku("yo-karne"),ks=R&&R.k?Object.entries(R.k):[];
+ if(!ks.length){K.append(el("p","","Bu cihazda henüz soru çözülmedi. Oyunlarda soru çözüldükçe hangi konunun iyi gittiği, hangisinin tekrar istediği burada görünür."));return}
+ const T=ks.map(([id,r])=>{const[ders,konu]=id.split("|"),n=r.d+r.y,p=r.s.length?r.s.reduce((a,b)=>a+b,0)/r.s.length:0;return{ders,konu,n,p,r,d:n<4?3:p<.5?0:p<.8?1:2}}),top=T.reduce((a,t)=>a+t.n,0),dog=T.reduce((a,t)=>a+t.r.d,0),bug=(R.g||{})[new Date().toLocaleDateString("sv")]||0;
+ const oz=el("div","oz");for(const[b,s]of[[top,"soru çözüldü"],["%"+Math.round(dog/top*100),"ilk denemede doğru"],[bug,"bugün"],[T.filter(t=>t.d===0).length,"konu tekrar istiyor"]]){const d=el("div");d.append(el("b","",b),el("span","",s));oz.append(d)}K.append(oz);
+ for(const ders of["Matematik","Türkçe","Hayat Bilgisi"]){const L=T.filter(t=>t.ders===ders).sort((a,b)=>(a.d===3)-(b.d===3)||a.p-b.p);if(!L.length)continue;K.append(el("h3","",ders));
+  for(const t of L){const o=el("div","ko"),a=el("div"),c=el("div","cu"),i=el("i");a.append(el("b","",t.konu),el("small","",t.r.d+" doğru, "+t.r.y+" yanlış"));i.style.width=Math.max(4,t.p*100)+"%";i.style.background=["#d6443a","#f0a91c","#2e9e5b","#a9b6c0"][t.d];c.append(i);o.append(a,c,el("span","du y"+t.d,["Tekrar edelim","Gelişiyor","Pekişti","Az soru"][t.d]));K.append(o)}}
+ const Y=(R.y||[]).slice().sort((a,b)=>b.n-a.n||b.t-a.t).slice(0,10);if(Y.length){K.append(el("h3","","En çok zorlanılan sorular"));for(const y of Y){const o=el("div","so",y.q+"  ");o.append(el("b","","→ "+y.a));K.append(o)}}
+ const al=el("div","alt"),p=el("button","d","🖨️ Yazdır"),s=el("button","d b","Karneyi sıfırla");p.onclick=()=>print();let e=0;s.onclick=()=>{if(!e){e=1;s.textContent="Emin misin? Bir daha dokun";setTimeout(()=>{e=0;s.textContent="Karneyi sıfırla"},3500)}else{try{localStorage.removeItem("yo-karne")}catch(x){}karne()}};al.append(p,s);K.append(al);
+ const nt=el("p","","Bilgiler sadece bu cihazda tutulur, hiçbir yere gönderilmez. Çubuk, konudaki son 12 soruyu gösterir.");nt.style.marginTop="16px";K.append(nt)}
+$("karneB").onclick=()=>{karne();$("karne").showModal();$("karne").scrollTop=0};$("kk").onclick=()=>$("karne").close();$("karne").onclick=e=>{if(e.target===$("karne"))$("karne").close()};
+/* ok tuşları ve oyun kolu */
+const L=()=>$("karne").open?[...$("karne").querySelectorAll("button")]:[...document.querySelectorAll(".k,.alt .d")];
+function git(dx,dy){const l=L(),a=document.activeElement;if(!l.includes(a)){l[0].focus();return}const r=a.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;let b=null,bs=1e9;for(const e of l){if(e===a)continue;const q=e.getBoundingClientRect(),ex=q.left+q.width/2-x,ey=q.top+q.height/2-y,al=ex*dx+ey*dy;if(al<8)continue;const s=al+(Math.abs(ex*dy)+Math.abs(ey*dx))*2;if(s<bs){bs=s;b=e}}if(b){b.focus();b.scrollIntoView({block:"center",behavior:"smooth"})}}
+addEventListener("keydown",e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code];if(m&&!$("karne").open){e.preventDefault();git(...m)}});
+let pr={};(function gp(){try{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(x=>x&&x.connected!==false&&x.buttons.length>3);if(g){const b=i=>!!(g.buttons[i]&&g.buttons[i].pressed),x=g.axes[0]||0,y=g.axes[1]||0,n={l:b(14)||x<-.5,r:b(15)||x>.5,u:b(12)||y<-.5,d:b(13)||y>.5,a:b(0),b:b(1)};
+ if(n.l&&!pr.l)git(-1,0);if(n.r&&!pr.r)git(1,0);if(n.u&&!pr.u)git(0,-1);if(n.d&&!pr.d)git(0,1);if(n.a&&!pr.a){const a=document.activeElement;(L().includes(a)?a:L()[0]).click()}if(n.b&&!pr.b&&$("karne").open)$("karne").close();pr=n}}catch(e){}requestAnimationFrame(gp)})();
+</script></body></html>

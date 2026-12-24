@@ -1,5 +1,5 @@
-const V="oyunlar-v19",FILES=["./","index.html","bilgi/","bilgi/index.html","dunya/","dunya/index.html","yilan/","yilan/index.html","caner/","caner/index.html","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
+const V="oyunlar-v20",FILES=["./","index.html","bilgi/","bilgi/index.html","dunya/","dunya/index.html","yilan/","yilan/index.html","caner/","caner/index.html","macera/","macera/index.html","macera/dosya/art0.webp","macera/dosya/art1.webp","macera/dosya/art2.webp","macera/dosya/logo.webp","macera/dosya/refSheet.webp","yazi/yazi.css","yazi/baloo-lat.woff2","yazi/baloo-ext.woff2","yazi/nunito-lat.woff2","yazi/nunito-ext.woff2","resim/bilgi.webp","resim/macera.webp","resim/dunya.webp","resim/yilan.webp","resim/caner.webp","manifest.webmanifest","icon-192.png","icon-512.png","icon-180.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
- e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put(e.request,cp)).catch(()=>{});return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||e.request.headers.has("range"))return;
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.status===200){const cp=r.clone();caches.open(V).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
